@@ -41,3 +41,11 @@ test("the guided demo fallback is limited to peer availability failures",()=>{
  assert.equal(isPeerUnavailableError({code:"ERR_CANCELED"}),false);
  assert.equal(isPeerUnavailableError({code:"ERR_CANCELED"},{timedOut:true}),true);
 });
+
+test("offer comparison rejects unsupported tonnage precision",()=>{
+ assert.throws(()=>compareOffers({lots,trucks,crop:"maize",quantity:0.333333,destination:"Kampala",deadline:"2027-01-15"}),/incomplete or invalid/i);
+});
+test("offer comparison rejects totals outside the safe UGX integer range",()=>{
+ const expensiveLots=[{...lots[0],pricePerTonne:Number.MAX_SAFE_INTEGER}];
+ assert.throws(()=>compareOffers({lots:expensiveLots,trucks,crop:"maize",quantity:2,destination:"Kampala",deadline:"2027-01-15"}),/safe UGX integer range/i);
+});
