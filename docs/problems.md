@@ -20,3 +20,5 @@
 Do not close a finding because code exists. Record the exact command and evidence after running it. P0/P1 findings that need a deployed origin remain open until their deployment gate is completed.
 
 | P-011 | P1 at first build | Vite 8's Rolldown bundler rejects the previous Rollup `output.manualChunks` object configuration. | Removed the unnecessary manual chunk override from all three Vite apps; the next workflow run must verify the production builds. | Fixed in source; rebuild pending |
+
+| P-012 | P1 at first build | Vite 8 treated the public runtime URL as a bundle import and LegalPages contained an extra closing brace. | Public runtime loading now uses a Vite-ignored absolute runtime path, and LegalPages JSX has been structurally rewritten. The next workflow run verifies all three builds. | Fixed in source; rebuild pending |

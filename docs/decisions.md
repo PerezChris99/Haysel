@@ -23,3 +23,5 @@
 | D-015 | Keep a minimal GitHub Actions verification workflow on `perez` and `main`. | The repository now has executable manifest, action and build checks; keeping the workflow catches regressions before release. No secrets or deploy credentials are required by this workflow. |
 
 | D-016 | Use Vite/Rolldown default code splitting instead of legacy Rollup `manualChunks`. | The apps do not require custom chunk groups; avoiding unnecessary bundler overrides keeps the build compatible with current Vite. |
+
+| D-017 | Load the published browser runtime by a Vite-ignored absolute URL from `/runtime/index.js`. | Runtime files are copied as public assets during prebuild; they are not application modules and must not be bundled by Vite. |
