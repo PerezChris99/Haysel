@@ -70,7 +70,7 @@ export default function Home(){
       <div className="container">
         <div className="section-heading">
           <div><span className="kicker">Guided demo · no API key</span><h2>Run the Haysel deal.</h2></div>
-          <p className="lead" style={{maxWidth:410}}>A deterministic walkthrough uses peer data when available and a clearly labelled local snapshot for judge demonstrations when the peers have not yet been deployed.</p>
+          <p className="lead" style={{maxWidth:410}}>A Uganda-first walkthrough uses sample maize/beans lots from Masindi or Kiryandongo, a sample truck route to Kampala, tonnes and UGX. Peer data is attempted first; local fixtures are clearly labelled if the peers are unavailable.</p>
         </div>
         <GuidedDemo/>
       </div>
