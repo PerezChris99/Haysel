@@ -25,7 +25,7 @@ export const FarmOperations={
   if(!validRequestId(requestId))return{ok:false,code:"REQUEST_ID_REQUIRED",reason:"A stable action request ID is required."};
   if(typeof args.lotId!=="string"||typeof args.buyerRef!=="string"||!Number.isInteger(args.expectedVersion)||!Number.isFinite(args.expectedPricePerTonne)||args.expectedPricePerTonne<=0||!Number.isFinite(args.quantityTonnes))return{ok:false,code:"INVALID_INPUT",reason:"The reservation input is incomplete."};
   if(args.quantityTonnes<0.1||args.quantityTonnes>100||Math.abs(args.quantityTonnes*1000-Math.round(args.quantityTonnes*1000))>1e-7)return{ok:false,code:"INVALID_QUANTITY",reason:"The requested lot quantity must be between 0.1 and 100 tonnes in increments of 0.001 tonne."};
-  if(args.buyerRef.length<3||args.buyerRef.length>80||/[@+()]/.test(args.buyerRef))return{ok:false,code:"INVALID_BUYER_REFERENCE",reason:"Use a short non-personal buyer reference; do not send contact details."};
+  if(!/^REQ-[A-Za-z0-9-]{3,76}$/.test(args.buyerRef))return{ok:false,code:"INVALID_BUYER_REFERENCE",reason:"Use a generated REQ- reference with only ASCII letters, digits and hyphens. Do not send names or contact details."};
   return withLock(async()=>{
    const s=readStore(),fingerprint=argsKey(args),previous=s.idempotency[requestId];
    if(previous){if(previous.fingerprint!==fingerprint)return{ok:false,code:"REQUEST_ID_REUSE_MISMATCH",reason:"This request ID was already used with different reservation details."};return copy(previous.result);}

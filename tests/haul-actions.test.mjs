@@ -61,3 +61,13 @@ test("haul refuses an unsafe trip price before changing fleet status",async()=>{
  assert.equal(result.code,"INVALID_PRICE");
  assert.equal(HaulOperations.quoteTruck().version,0);
 });
+
+test("haul accepts only generated REQ references, never buyer names or contact details",async()=>{
+ resetStorage();
+ const truck=HaulOperations.quoteTruck().quotes[0];
+ const invalid=await HaulOperations.reserveTruck({truckId:truck.id,buyerRef:"Buyer One",quantityTonnes:1,expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip},{requestId:"haul-personal-reference",callerOrigin:MARKET});
+ assert.equal(invalid.code,"INVALID_BUYER_REFERENCE");
+ assert.equal(HaulOperations.quoteTruck().version,0);
+ const valid=await HaulOperations.reserveTruck({truckId:truck.id,buyerRef:"REQ-SAFE-001",quantityTonnes:1,expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip},{requestId:"haul-safe-reference",callerOrigin:MARKET});
+ assert.equal(valid.ok,true);
+});

@@ -64,3 +64,13 @@ test("farm refuses an unsafe produce cost before changing stock",async()=>{
  assert.equal(result.code,"PRICE_OUT_OF_RANGE");
  assert.equal(FarmOperations.listLots().version,0);
 });
+
+test("farm accepts only generated REQ references, never buyer names or contact details",async()=>{
+ resetStorage();
+ const lot=FarmOperations.listLots().lots[0];
+ const invalid=await FarmOperations.reserveLot({lotId:lot.id,buyerRef:"Buyer One",quantityTonnes:1,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne},{requestId:"farm-personal-reference",callerOrigin:MARKET});
+ assert.equal(invalid.code,"INVALID_BUYER_REFERENCE");
+ assert.equal(FarmOperations.listLots().version,0);
+ const valid=await FarmOperations.reserveLot({lotId:lot.id,buyerRef:"REQ-SAFE-001",quantityTonnes:1,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne},{requestId:"farm-safe-reference",callerOrigin:MARKET});
+ assert.equal(valid.ok,true);
+});

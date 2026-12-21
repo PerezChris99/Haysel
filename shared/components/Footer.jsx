@@ -19,7 +19,7 @@ export function Footer({config}){
    <div>
     <div className="eyebrow">Haysel network</div>
     <div className="footer-links">
-     <a href="https://87e87158.haysel.pages.dev/" target="_blank" rel="noreferrer">Market</a>
+     <a href="https://haysel.pages.dev/" target="_blank" rel="noreferrer">Market</a>
      <a href="https://hayselfarm.pages.dev/" target="_blank" rel="noreferrer">Farm</a>
      <a href="https://hayselhaul.pages.dev/" target="_blank" rel="noreferrer">Haul</a>
     </div>

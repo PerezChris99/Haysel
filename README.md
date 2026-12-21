@@ -68,13 +68,15 @@ npm run build
 
 GitHub Actions workflows were intentionally removed on 21 December 2026 because the account's Actions quota was exhausted. New commits therefore do not receive GitHub-hosted CI checks. Release candidates must pass the documented manual verification gates; historical green workflow runs are not evidence for new commits. See [CI and manual verification policy](docs/ci-policy.md).
 
+Before merging a release candidate, verify successful Cloudflare Pages preview checks for **Market, Farm and Haul against the exact same PR head commit**. One or two successful site builds do not prove the third site can be published.
+
 The root build runs manifest and agent-site preflights, the full Node test suite, all three production builds and output integrity checks. It confirms the 38 pinned runtime files in each site and enforces gzip budgets. The runtime vendor script verifies upstream Git blob hashes before writing the official nsDeploy files.
 
 ## Cloudflare Pages deployment
 
 Haysel is prepared for **Git-connected Cloudflare Pages projects**. Cloudflare's Git integration provides preview deployments for `perez` and production deployments from `main`. Do not start with Direct Upload: Cloudflare does not allow a Direct Upload project to be converted to Git integration later.
 
-See [Cloudflare Pages deployment steps](docs/deployment.md) for the manual Cloudflare Dashboard setup. No ChatGPT plugin or Cloudflare API token is required for Git-connected deployments. The account owner must authorise Cloudflare's GitHub App for the `PerezChris99/Haysel` repository. The three public Pages URLs are live as reported by the project owner: [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). Browser-level agent conformance and real action outcomes still require post-deploy verification.
+See [Cloudflare Pages deployment steps](docs/deployment.md) for the manual Cloudflare Dashboard setup. No ChatGPT plugin or Cloudflare API token is required for Git-connected deployments. The account owner must authorise Cloudflare's GitHub App for the `PerezChris99/Haysel` repository. All three production Pages deployments completed successfully on release `d778818`: [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). This verifies production build/deploy completion only; official Stage 1 conformance, browser-level agent interoperability and real action outcomes still require verification.
 
 ## Repository workflow
 
@@ -89,6 +91,7 @@ Commit and push to `perez`, merge into `main` using a merge commit, then fast-fo
 
 - [Architecture](docs/architecture.md)
 - [Uganda context and evidence](docs/uganda-context.md)
+- [Field validation and permissioned interview guide](docs/field-validation.md)
 - [Hackathon requirements and judging strategy](docs/hackathon-guide.md)
 - [Submission description](docs/submission-description.md)
 - [Video demo script](docs/demo-script.md)
