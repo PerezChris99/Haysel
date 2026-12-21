@@ -45,7 +45,7 @@ test("each site avoids stale page and version metadata while hashed assets remai
 
 test("all published navigation and peer trust use the canonical production Market URL",async()=>{
   const readme=await read("../README.md");
-  const deployment=await read("../docs/deployment.md");
+  const deployment=await read("../docs/operations/deployment.md");
   for(const url of canonicalUrls){
     assert.ok(readme.includes(url),`README is missing ${url}`);
     assert.ok(deployment.includes(url),`deployment guide is missing ${url}`);

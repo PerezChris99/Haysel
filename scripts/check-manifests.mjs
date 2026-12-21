@@ -126,7 +126,7 @@ check(deploymentGenerator.includes("createDeploymentAssets")&&deploymentGenerato
 const rootBoundary=await read("shared/components/RootErrorBoundary.jsx");
 check(rootBoundary.includes("getDerivedStateFromError")&&rootBoundary.includes("hayselAppReady"),"shared React root must provide a render error boundary and mark successful startup");
 const readme=await read("README.md");
-const deploymentDoc=await read("docs/deployment.md");
+const deploymentDoc=await read("docs/operations/deployment.md");
 for(const [url,label] of [["https://haysel.pages.dev/","Market"],["https://hayselfarm.pages.dev/","Farm"],["https://hayselhaul.pages.dev/","Haul"]]){
   check(readme.includes(url),"README must list the canonical " + label + " URL");
   check(deploymentDoc.includes(url),"deployment guide must list the canonical " + label + " URL");

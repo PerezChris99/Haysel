@@ -65,7 +65,7 @@ See [Uganda context and references](uganda-context.md).
 
 ## 4. How Haysel fits the challenge
 
-![Haysel three-site agent network](images/haysel-network.svg)
+![Haysel three-site agent network](../architecture/assets/haysel-network.svg)
 
 - **Market** coordinates the Kampala buyer request.
 - **Farm** independently publishes crop lots and its own actions.
@@ -108,7 +108,7 @@ Stage 1 is a pass/fail conformance gate. Projects that qualify proceed to four e
 | Potential impact | A real problem, real audience and useful response. | Uganda's fragmented farm-to-market coordination problem and the local produce/transport example. | Permissioned interviews or feedback from actual Ugandan farmers, buyers and carriers. Do not invent adoption or savings figures. |
 | Quality of idea | Originality and clarity of the solution. | Independent local business websites cooperate without becoming one central marketplace. | Explain how local ownership, consent and reusable open networks matter beyond one buyer or one country. |
 
-![Haysel requirements-to-implementation map](images/requirements-map.svg)
+![Haysel requirements-to-implementation map](../architecture/assets/requirements-map.svg)
 
 A good-looking chatbot is not enough. The strongest story is **Ugandan businesses coordinating through open, user-approved agentic websites while retaining ownership of their own offers and actions**.
 
@@ -177,20 +177,18 @@ Keep the root directory at the repository root so the workspace lockfile, shared
 
 The release flow is: commit/push to `perez` → review previews → merge PR to `main` → production deployments → fast-forward `perez` to `main`.
 
-A private [Haysel Cloudflare Pages ChatGPT plugin](https://chatgpt.com/plugins/plugins_6b293f2c2d4081918396ff6f921cb451) has been created against Cloudflare's official API MCP. The account owner must authorise Cloudflare OAuth and separately grant Cloudflare's GitHub App access to this repository. After that, Cloudflare project creation and deployment status can be managed through the official API MCP connection.
+The three Cloudflare Pages projects are already connected to this repository. Their current configuration, build settings and deployment record are documented in [Cloudflare Pages operations](../operations/deployment.md).
 
-See [Cloudflare Pages deployment steps](deployment.md) and [MCP connection instructions](cloudflare-mcp.md).
-
-**Current deployment evidence:** Cloudflare's production build checks for `haysel`, `hayselfarm` and `hayselhaul` all completed successfully on release `d778818` on 21 December 2026. This confirms production build/deploy completion, not browser-level agent behavior or an official Stage 1 PASS. The canonical URLs are Market `https://haysel.pages.dev/`, Farm `https://hayselfarm.pages.dev/`, and Haul `https://hayselhaul.pages.dev/`.
+**Current deployment evidence:** Cloudflare's production build checks for `haysel`, `hayselfarm` and `hayselhaul` all completed successfully for commit `10222fd` on 21 December 2026. This confirms production build/deploy completion, not browser-level agent behavior or an official Stage 1 PASS. The canonical URLs are Market `https://haysel.pages.dev/`, Farm `https://hayselfarm.pages.dev/`, and Haul `https://hayselhaul.pages.dev/`.
 
 ## 12. Ownership and third-party licences
 
-The public Haysel repository was created on 21 December 2026, after the 11 November 2026 submission-period start. Haysel-authored source is MIT-licensed. The pinned nsDeploy browser runtime is Apache-2.0; its licence is preserved in [LICENSES/Apache-2.0.txt](../LICENSES/Apache-2.0.txt), with attribution in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). npm dependencies retain their own licences.
+The public Haysel repository was created on 21 December 2026, after the 11 November 2026 submission-period start. Haysel-authored source is MIT-licensed. The pinned nsDeploy browser runtime is Apache-2.0; its licence is preserved in [LICENSES/Apache-2.0.txt](../../LICENSES/Apache-2.0.txt), with attribution in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). npm dependencies retain their own licences.
 
 ## 13. Submission checklist
 
 - [ ] Confirm entrant eligibility and Devpost registration.
-- [x] Deploy all three public HTTPS URLs (production Cloudflare checks succeeded on release `d778818`).
+- [x] Deploy all three public HTTPS URLs (production Cloudflare checks succeeded on release `10222fd`).
 - [ ] Obtain clean official Stage 1 conformance results.
 - [ ] Test live inference with a real browser-compatible provider key.
 - [ ] Test peer consent, network loading, action grounding and safe failure handling.

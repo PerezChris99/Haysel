@@ -1,110 +1,122 @@
 # Haysel
 
-**Built in Uganda. Designed for the open web.**
+<p align="center">
+  <strong>Built in Uganda. Designed for the open web.</strong><br />
+  An open agentic harvest market connecting independent farms, produce buyers and transport operators.
+</p>
 
-Haysel is a Uganda-first open agentic harvest market. Its demonstration follows an illustrative produce-to-market journey: sample maize and beans lots from Masindi and Kiryandongo are compared with a sample carrier quote towards Kampala. Amounts are shown in Ugandan shillings (UGX), quantities in tonnes, and every farm or carrier retains control of its own public site and actions.
+<p align="center">
+  <a href="https://haysel.pages.dev/"><img alt="Market live" src="https://img.shields.io/badge/Market-Live-16866a?style=flat-square" /></a>
+  <a href="https://hayselfarm.pages.dev/"><img alt="Farm live" src="https://img.shields.io/badge/Farm-Live-16866a?style=flat-square" /></a>
+  <a href="https://hayselhaul.pages.dev/"><img alt="Haul live" src="https://img.shields.io/badge/Haul-Live-16866a?style=flat-square" /></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/Source%20licence-MIT-315b9a?style=flat-square" /></a>
+</p>
 
-The product responds to a concrete local coordination problem. FAO's coverage of Uganda's 2026–2030 National Agricultural Marketing Strategy identifies fragmented rural markets, high transaction costs, weak market linkages and information systems, and inadequate storage/marketing infrastructure. Haysel focuses on one digital slice: making independent produce and transport offers discoverable and comparable with user consent. It does not claim to solve the country's wider infrastructure, storage or finance challenges.
+Haysel demonstrates how independent businesses can publish their own agentic websites and coordinate through open, browser-executed agent networks. The first use case is deliberately local: a buyer in Kampala discovers sample maize and beans offers from Masindi and Kiryandongo, then compares them with a sample carrier quote.
 
-**The current catalogue, truck routes and prices are sample fixtures, not live supplier offers.** Haysel does not claim real farmer partnerships or bookings.
+> **Demo data notice:** all lots, routes, vehicles, dates and prices are fictional fixtures. They are not live supplier offers, verified market prices, confirmed carrier capacity or actual bookings.
 
-## Three independent websites
+## Explore the live sites
 
-| Site | Purpose | Public agent actions |
+| Experience | What it does | Public site |
 |---|---|---|
-| [Haysel Market](https://haysel.pages.dev/) | Buyer requests, peer discovery and deal review | `get_market_state`, `create_request`, `confirm_deal` |
-| [Haysel Farm](https://hayselfarm.pages.dev/) | Farm-owned harvest lots and listing actions | `list_lots`, `reserve_lot` |
-| [Haysel Haul](https://hayselhaul.pages.dev/) | Carrier-owned routes, fleet and quotes | `quote_truck`, `reserve_truck` |
+| **Market** | Buyer requests, peer discovery and deal comparison | [haysel.pages.dev](https://haysel.pages.dev/) |
+| **Farm** | Farm-owned harvest lots and listing/reservation actions | [hayselfarm.pages.dev](https://hayselfarm.pages.dev/) |
+| **Haul** | Carrier-owned routes, fleet capacity and transport quotes | [hayselhaul.pages.dev](https://hayselhaul.pages.dev/) |
 
-The canonical project URLs are [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). These are the share URLs used for peer discovery and owner-origin action bridges. A successful deploy must still pass live browser and agent-network checks before it is considered verified.
+Each experience is a separate website and deployment. The public sites publish their own agent manifests, network definitions and site-owned action interfaces.
 
-## Uganda-first example
+## How Haysel works
+
+![Haysel's three-site agent network](docs/architecture/assets/haysel-network.svg)
+
+1. **A buyer describes a request** in Market, including the crop, quantity, destination and delivery date.
+2. **Market discovers independent peers.** The browser loads the published Farm and Haul networks only after the visitor approves the requested peer contact.
+3. **Each provider returns its own facts.** Farm supplies crop-lot information; Haul supplies route, capacity and quote information.
+4. **Market compares the result.** The buyer can review the source details and the combined illustrative cost.
+5. **Actions remain owner-controlled.** Any write is handled by the website that owns the capability, with its own confirmation boundary.
+
+The browser is the agent host. The caller's inference configuration remains in the caller's browser; it is not passed to peer sites. Haysel is a composition of independent websites, not a central marketplace database that claims ownership of every provider's information.
+
+## What makes the architecture different
+
+- **Portable publication:** each site publishes an `agent-manifest.json`, a resolved network JSON file, a `links.json` peer map and discovery metadata.
+- **Browser-side composition:** the pinned nsDeploy runtime executes the front agent and loads permitted peer networks in the visitor's browser.
+- **Explicit peer consent:** the visitor approves cross-origin discovery and contact.
+- **Provider ownership:** Farm and Haul publish their own facts and retain their own action handlers.
+- **Bounded writes:** request identifiers, schema checks, freshness/price validation and owner-origin confirmations protect demo actions.
+- **Pluggable inference:** the runtime supports visitor-configured model providers; Haysel does not publish a shared provider secret.
+
+## Product boundaries
+
+Haysel is currently a hosted hackathon demonstration, not a production transaction platform.
+
+- Catalogue, route, vehicle, date and price data are synthetic sample fixtures.
+- Reservation receipts are stored in browser-local demo state; they are not a shared inventory or dispatch ledger.
+- There is no durable multi-user reservation database or atomic transaction across the three independent origins.
+- No real farmer/carrier partnerships, completed shipments, measured savings or commercial adoption are claimed.
+
+A real commercial deployment would need provider-owned authoritative APIs/databases, durable booking state, reconciliation across providers, operational monitoring and service-level controls.
+
+## Technology
+
+| Layer | Implementation |
+|---|---|
+| Frontends | React 18, Vite 8, Tailwind CSS |
+| Shared UI | Small presentation-only component and style library |
+| Agent runtime | Pinned nsDeploy browser runtime, integrity-checked during build |
+| Site capabilities | Origin-owned JavaScript action modules and bridge endpoints |
+| Workspace | npm workspaces, Node.js 22.23.4 |
+| Hosting | Three Git-connected Cloudflare Pages projects |
+| Quality gates | Manifest/site preflights, Node test suite, per-site build and output-integrity checks |
+
+## Repository layout
 
 ```text
-Farm-owned crop lot (Masindi / Kiryandongo)
-                |
-                | published agent network + visitor consent
-                v
-Haysel Market (buyer request in Kampala)
-                ^
-                | published route + UGX trip quote
-                |
-Carrier-owned transport (sample Masindi → Kampala)
+.
+├── sites/                 # Independent Market, Farm and Haul applications
+├── shared/                # Shared presentation components, styles and utilities
+├── scripts/               # Runtime pinning, deployment assets and validation tools
+├── tests/                 # Action, peer, runtime and conformance-shape tests
+├── docs/
+│   ├── architecture/      # System topology, decisions and diagrams
+│   ├── engineering/       # Security, contracts, known limits and backlog
+│   ├── operations/        # Hosting, release workflow and conformance
+│   ├── product/           # Hackathon narrative, demo and field research
+│   └── legal/             # Website image credits and attribution
+├── LICENSE
+├── LICENSES/              # Third-party licence texts
+└── THIRD_PARTY_NOTICES.md
 ```
 
-The example uses maize and beans, metric tonnes, Kampala as a buyer destination and UGX amounts. Its route and catalogue values are synthetic sample data. This is an illustrative Ugandan operating context, not a claim about current produce stock, actual market prices, a contracted carrier or verified road availability.
+Start with the [documentation index](docs/README.md) for the architecture, deployment record, engineering notes and submission materials.
 
-See [the Uganda context and evidence](docs/uganda-context.md) and [the hackathon submission guide](docs/hackathon-guide.md).
+## Hosting and release status
 
-## How the open agentic network works
+All three Cloudflare Pages production build checks passed for commit **`10222fd35c75f47a4ada476bf3689437c10729f0`** on 21 December 2026:
 
-- Each site publishes its own `agent-manifest.json`, resolved JSON network, public links and discovery metadata.
-- The browser runs the agent network through the pinned nsDeploy runtime.
-- Market discovers Farm and Haul only after the visitor consents to contact those peers.
-- Public facts come from the provider's own actions and published data.
-- A write is owned and confirmed on the site that owns the capability.
-- Visitor inference keys remain with the caller's browser runtime and are not forwarded to peers.
+| Site | Production URL | Latest recorded check |
+|---|---|---|
+| Market | [haysel.pages.dev](https://haysel.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Cloudflare-Passed-16866a?style=flat-square" /> |
+| Farm | [hayselfarm.pages.dev](https://hayselfarm.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Cloudflare-Passed-16866a?style=flat-square" /> |
+| Haul | [hayselhaul.pages.dev](https://hayselhaul.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Cloudflare-Passed-16866a?style=flat-square" /> |
 
-The marketplace is a composition of independent agentic websites, not a central database pretending to own every farm and carrier.
+A successful Pages build verifies the configured build and publication pipeline. It does **not** establish an official Cognizant Stage 1 PASS or prove every live browser workflow, provider request and cross-origin write. Those evidence items are tracked separately in the [known limitations register](docs/engineering/known-limitations.md) and [conformance procedure](docs/operations/conformance.md).
 
-## Demo and production boundary
-
-The guided demo attempts published Farm and Haul catalogue snapshots first and can fall back to a clearly labelled local snapshot. Reservations in this static demo are browser-local and cannot provide a globally authoritative, multi-user inventory ledger. They are not real farm or truck bookings.
-
-A production service would need authoritative provider APIs/databases, durable idempotency, transactional concurrency control and a reconciliation strategy across independent providers. Those are separate from the current hackathon demonstration.
-
-## Manual development verification
-
-Requires Node.js 22.23.4 and npm 10+.
-
-```bash
-npm ci
-npm audit --audit-level=high
-npm run check:manifests
-npm run check:agentic-sites
-npm test
-npm run build
-```
-
-GitHub Actions workflows were intentionally removed on 21 December 2026 because the account's Actions quota was exhausted. New commits therefore do not receive GitHub-hosted CI checks. Release candidates must pass the documented manual verification gates; historical green workflow runs are not evidence for new commits. See [CI and manual verification policy](docs/ci-policy.md).
-
-Before merging a release candidate, verify successful Cloudflare Pages preview checks for **Market, Farm and Haul against the exact same PR head commit**. One or two successful site builds do not prove the third site can be published.
-
-The root build runs manifest and agent-site preflights, the full Node test suite, all three production builds and output integrity checks. It confirms the 38 pinned runtime files in each site and enforces gzip budgets. The runtime vendor script verifies upstream Git blob hashes before writing the official nsDeploy files.
-
-## Cloudflare Pages deployment
-
-Haysel is prepared for **Git-connected Cloudflare Pages projects**. Cloudflare's Git integration provides preview deployments for `perez` and production deployments from `main`. Do not start with Direct Upload: Cloudflare does not allow a Direct Upload project to be converted to Git integration later.
-
-See [Cloudflare Pages deployment steps](docs/deployment.md) for the manual Cloudflare Dashboard setup. No ChatGPT plugin or Cloudflare API token is required for Git-connected deployments. The account owner must authorise Cloudflare's GitHub App for the `PerezChris99/Haysel` repository. All three production Pages deployments completed successfully on release `d778818`: [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). This verifies production build/deploy completion only; official Stage 1 conformance, browser-level agent interoperability and real action outcomes still require verification.
-
-## Repository workflow
-
-| Branch | Purpose |
-|---|---|
-| `main` | Release/production |
-| `perez` | Development/integration |
-
-Commit and push to `perez`, merge into `main` using a merge commit, then fast-forward `perez` to the release head. The branches should remain on the same commit after each release. See [branch policy](docs/branch-policy.md).
+The release workflow uses `perez` for integration/previews and `main` for production. See [release workflow](docs/operations/release-workflow.md) and [Cloudflare Pages operations](docs/operations/deployment.md).
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [Uganda context and evidence](docs/uganda-context.md)
-- [Field validation and permissioned interview guide](docs/field-validation.md)
-- [Hackathon requirements and judging strategy](docs/hackathon-guide.md)
-- [Submission description](docs/submission-description.md)
-- [Video demo script](docs/demo-script.md)
-- [Cloudflare Pages deployment](docs/deployment.md)
-- [Hero photo credits and licences](docs/image-credits.md)
-- [Conformance procedure](docs/conformance.md)
-- [Manual CI policy](docs/ci-policy.md)
-- [Reusable agent-site preflight](docs/agentic-site-preflight.md)
-- [Peer consent and trust boundaries](docs/peer-consent.md)
-- [Decisions](docs/decisions.md)
-- [Problems and fixes](docs/problems.md)
-- [Backlog](docs/backlog.md)
+- [Architecture overview and diagrams](docs/architecture/overview.md)
+- [Engineering notes, security and known limitations](docs/engineering/)
+- [Cloudflare Pages operations and hosted build record](docs/operations/)
+- [Hackathon submission guide](docs/product/hackathon-guide.md)
+- [Submission description](docs/product/submission-description.md)
+- [Two-minute demo script](docs/product/demo-script.md)
+- [Ugandan market context](docs/product/uganda-context.md)
+- [Field-validation interview guide](docs/product/field-validation.md)
+- [Image credits](docs/legal/image-credits.md)
 
-## Licence and third-party notices
+## Licence
 
-Haysel-authored source is MIT-licensed; see [LICENSE](LICENSE). The pinned nsDeploy browser runtime is separately licensed under Apache-2.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt). npm dependencies remain under their respective package licences.
+Haysel-authored source is released under the MIT Licence; see [LICENSE](LICENSE). The pinned nsDeploy runtime is separately distributed under Apache-2.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt). npm dependencies remain subject to their own licences.
