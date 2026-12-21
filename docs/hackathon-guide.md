@@ -26,16 +26,16 @@ The browser is the agent host. Visitors control inference and give consent befor
 
 ## 2. Requirement-by-requirement Haysel mapping
 
-| Official requirement | What it means | Haysel implementation | Status before hosted checks |
+| Official requirement | What it means | Haysel implementation | Status at deployed release |
 |---|---|---|---|
 | New or significantly updated project | The project must be new during the submission period, or materially updated after it began. | GitHub created the public Haysel repository on **21 December 2026**, after the submission period opened on **11 November 2026**. | **New repository established** — retain clear attribution for third-party components. |
-| Public, working open agentic website | A live HTTPS URL that works in a current browser. | Three independent Vite sites: Market, Farm and Haul, prepared for Git-connected Cloudflare Pages. | **Not verified** — deploy and test the three URLs. |
-| Public conforming agent files | Another site can find the manifest and network definition. | Each site publishes `agent-manifest.json`, a network JSON file, discovery metadata and `links.json`. | **Implemented in source** — public GET/CORS checks still required. |
-| Browser runtime | The agent network runs in the visitor's browser. | Each site vendors 38 pinned nsDeploy runtime files and verifies upstream Git blob hashes during build. | **Implemented in source** — deployed asset checks pending. |
-| Human and agent interaction | A visitor can use the agent and it can call website actions. | Market, Farm and Haul interfaces plus site-owned action modules. | **Implemented in source** — real browser test pending. |
-| Inference configuration (optional) | A visitor can choose an inference provider, model and key. | Runtime BYOK settings and a browser-compatible OpenAI-style default router. | **Implemented in source** — test with a valid visitor key. |
-| Website and peer interaction | A site's agent calls local capabilities and optionally another site's agent. | Market discovers Farm and Haul via published links, with peer allowlists and consent. Farm/Haul own their own actions. | **Implemented in source** — hosted cross-origin verification pending. |
-| Project description | Explain the project, workflow and local value. | Draft in [submission-description.md](submission-description.md). | **Draft ready** — add live URLs after deployment. |
+| Public, working open agentic website | A live HTTPS URL that works in a current browser. | Three independent Vite sites: Market, Farm and Haul, deployed to public Cloudflare Pages origins. | **Production deploys successful** — live browser and Stage 1 conformance still need verification. |
+| Public conforming agent files | Another site can find the manifest and network definition. | Each site publishes `agent-manifest.json`, a network JSON file, discovery metadata and `links.json`. | **Deployed artifacts present** — public GET/CORS and official Stage 1 checks remain required. |
+| Browser runtime | The agent network runs in the visitor's browser. | Each site vendors 38 pinned nsDeploy runtime files and verifies upstream Git blob hashes during build. | **Production builds successful** — official checker/browser validation remains required. |
+| Human and agent interaction | A visitor can use the agent and it can call website actions. | Market, Farm and Haul interfaces plus site-owned action modules. | **Deployed** — real browser test pending. |
+| Inference configuration (optional) | A visitor can choose an inference provider, model and key. | Runtime BYOK settings and a browser-compatible OpenAI-style default router. | **Deployed configuration** — test with a valid visitor key. |
+| Website and peer interaction | A site's agent calls local capabilities and optionally another site's agent. | Market discovers Farm and Haul via published links, with peer allowlists and consent. Farm/Haul own their own actions. | **Implemented and deployed** — hosted cross-origin verification pending. |
+| Project description | Explain the project, workflow and local value. | Project copy in [submission-description.md](submission-description.md), including all three canonical URLs. | **Draft ready for entrant review** — attach verified Stage 1 evidence when available. |
 | Short demonstration video | A public browser walkthrough under two minutes, narrated by the entrant. | Uganda-first, 1:50 script in [demo-script.md](demo-script.md). | **Not recorded** — entrant must narrate and upload. |
 | Screenshots | Genuine screenshots of the submitted site. | Architecture and requirements diagrams are prepared. | **Not complete** — capture actual website screenshots after deployment. |
 | Open and free judge access | Judges can test the site without payment/login through judging. | Intended public static sites. | **Not verified** — keep sites accessible through judging. |
@@ -163,9 +163,9 @@ Create three Git-connected Pages projects using the same GitHub repo:
 
 | Project | Production branch | Repository root | Build output |
 |---|---|---|---|
-| `haysel-market` | `main` | repository root | `sites/market/dist` |
-| `haysel-farm` | `main` | repository root | `sites/farm/dist` |
-| `haysel-haul` | `main` | repository root | `sites/haul/dist` |
+| `haysel` | `main` | repository root | `sites/market/dist` |
+| `hayselfarm` | `main` | repository root | `sites/farm/dist` |
+| `hayselhaul` | `main` | repository root | `sites/haul/dist` |
 
 For each project, use this root build command:
 
@@ -181,7 +181,7 @@ A private [Haysel Cloudflare Pages ChatGPT plugin](https://chatgpt.com/plugins/p
 
 See [Cloudflare Pages deployment steps](deployment.md) and [MCP connection instructions](cloudflare-mcp.md).
 
-No Cloudflare project creation, deployment or hosted conformance PASS is claimed yet.
+**Current deployment evidence:** Cloudflare's production build checks for `haysel`, `hayselfarm` and `hayselhaul` all completed successfully on release `d778818` on 21 December 2026. This confirms production build/deploy completion, not browser-level agent behavior or an official Stage 1 PASS. The canonical URLs are Market `https://haysel.pages.dev/`, Farm `https://hayselfarm.pages.dev/`, and Haul `https://hayselhaul.pages.dev/`.
 
 ## 12. Ownership and third-party licences
 
@@ -190,13 +190,13 @@ The public Haysel repository was created on 21 December 2026, after the 11 Novem
 ## 13. Submission checklist
 
 - [ ] Confirm entrant eligibility and Devpost registration.
-- [ ] Deploy all three public HTTPS URLs.
+- [x] Deploy all three public HTTPS URLs (production Cloudflare checks succeeded on release `d778818`).
 - [ ] Obtain clean official Stage 1 conformance results.
 - [ ] Test live inference with a real browser-compatible provider key.
 - [ ] Test peer consent, network loading, action grounding and safe failure handling.
 - [ ] Ensure sample data is never described as real inventory or completed bookings.
 - [ ] Capture at least two genuine website screenshots.
 - [ ] Record and upload a public YouTube video under two minutes, narrated by the entrant.
-- [ ] Use [submission-description.md](submission-description.md) and replace placeholders with live URLs.
+- [ ] Final-review [submission-description.md](submission-description.md) and paste it into Devpost.
 - [ ] Link the local preflight tool and explain its limitations.
 - [ ] Keep all sites accessible through the judging period.

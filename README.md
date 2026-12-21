@@ -74,7 +74,7 @@ The root build runs manifest and agent-site preflights, the full Node test suite
 
 Haysel is prepared for **Git-connected Cloudflare Pages projects**. Cloudflare's Git integration provides preview deployments for `perez` and production deployments from `main`. Do not start with Direct Upload: Cloudflare does not allow a Direct Upload project to be converted to Git integration later.
 
-See [Cloudflare Pages deployment steps](docs/deployment.md) for the manual Cloudflare Dashboard setup. No ChatGPT plugin or Cloudflare API token is required for Git-connected deployments. The account owner must authorise Cloudflare's GitHub App for the `PerezChris99/Haysel` repository. The three public Pages URLs are live as reported by the project owner: [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). Browser-level agent conformance and real action outcomes still require post-deploy verification.
+See [Cloudflare Pages deployment steps](docs/deployment.md) for the manual Cloudflare Dashboard setup. No ChatGPT plugin or Cloudflare API token is required for Git-connected deployments. The account owner must authorise Cloudflare's GitHub App for the `PerezChris99/Haysel` repository. All three production Pages deployments completed successfully on release `d778818`: [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). This verifies production build/deploy completion only; official Stage 1 conformance, browser-level agent interoperability and real action outcomes still require verification.
 
 ## Repository workflow
 

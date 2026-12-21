@@ -25,15 +25,13 @@ npm test
 npm run build
 ```
 
-Then run the official checker against all three deployed sites:
+Then run the official checker against the canonical production sites. The repository defaults are already configured, so no URL overrides are required:
 
 ```bash
-HAYSEL_MARKET_URL=https://<market-host>/ \
-HAYSEL_FARM_URL=https://<farm-host>/ \
-HAYSEL_HAUL_URL=https://<haul-host>/ \
-HAYSEL_MARKET_ORIGIN=https://<market-host> \
 npm run check:conformance
 ```
+
+The defaults are Market `https://haysel.pages.dev/`, Farm `https://hayselfarm.pages.dev/`, Haul `https://hayselhaul.pages.dev/`, and Market origin `https://haysel.pages.dev`. Override the `HAYSEL_*` environment variables only when intentionally testing a different deployment.
 
 The script downloads and checks out the pinned upstream checker. It runs the full single-site check for each origin and checks Farm and Haul publication headers from the Market origin. It requires Chrome/Chromium 120+. Set `CHROME` to the browser executable when it is not discoverable on PATH.
 
@@ -43,7 +41,7 @@ The Stage 1 checker may exercise mutating actions with generated arguments. Curr
 
 ## Evidence status
 
-A source-level manifest check is **not** a Stage 1 PASS. No public deployment or official hosted result has been verified in this execution. Record each site's full output and resolve every FAIL, DOWN, and material REVIEW before submission. Keep reports and browser evidence out of the public repository if they contain operational details.
+A source-level manifest check and a successful hosting build are **not** a Stage 1 PASS. The three Cloudflare production deployments completed successfully for release `d778818`, but the official hosted Stage 1 result remains unverified until this checker has been run against all three canonical sites. Record each site's full output and resolve every FAIL, DOWN, and material REVIEW before submission. Keep reports and browser evidence out of the public repository if they contain operational details.
 
 The user-facing live agent must also be tested with a visitor-selected provider profile and actual browser requests. Confirm:
 - the model responds and calls the correct internal website action;

@@ -21,7 +21,15 @@ The current Masindi/Kiryandongo-to-Kampala catalogue is a fictional demonstratio
 
 The longer-term idea is reusable beyond Uganda: any region with independent producers, buyers and carriers could connect their own business websites through portable agent networks while keeping ownership and user approval at each step.
 
-Source code and a reusable local agent-site preflight utility are available in the public [Haysel repository](https://github.com/PerezChris99/Haysel). Public deployment URLs and official conformance evidence will be added after hosting verification.
+## Live project sites
+
+- **Haysel Market:** https://haysel.pages.dev/
+- **Haysel Farm:** https://hayselfarm.pages.dev/
+- **Haysel Haul:** https://hayselhaul.pages.dev/
+
+All three production Cloudflare deployments completed successfully on 21 December 2026. Deployment success is not a substitute for the official Stage 1 conformance result; the pinned checker and real-browser peer workflow still need to be run and evidenced before final submission.
+
+Source code and the reusable local agent-site preflight utility are available in the public [Haysel repository](https://github.com/PerezChris99/Haysel).
 
 ## Uganda context references
 
