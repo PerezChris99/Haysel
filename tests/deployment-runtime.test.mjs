@@ -30,7 +30,7 @@ test("every site has a visible boot fallback, startup diagnostics and deployment
 test("each deployed site disables caching for HTML and version assets while preserving hashed asset caching",async()=>{
   for(const site of sites){
     const headers=await read(`../sites/${site}/public/_headers`);
-    assert.match(headers,/^\\/\\*\\n\\s+Cache-Control: no-store, max-age=0, must-revalidate/m,`${site}: root and navigations must not be cached`);
+    assert.ok(headers.startsWith("/*" + String.fromCharCode(10) + "  Cache-Control: no-store, max-age=0, must-revalidate"),`${site}: root and navigations must not be cached`);
     for(const pathname of ["/index.html","/deployment-version.json","/deployment-refresh.js","/site-diagnostics.js"]){
       assert.ok(headers.includes(pathname),`${site}: missing cache rule for ${pathname}`);
       const rule=headers.slice(headers.indexOf(pathname),headers.indexOf(pathname)+160);
