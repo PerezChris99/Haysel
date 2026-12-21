@@ -10,7 +10,7 @@ export const siteConfig={
   heroCredit:"Photo: Munu-Muti · CC BY-SA 4.0",
   heroCreditUrl:"https://commons.wikimedia.org/wiki/File:Harvesting_maize.jpg",
   footerNote:"Haysel Farm is an independent farm-side listing demonstration. Harvest lots, availability and prices are sample fixtures, not live farm inventory.",
-  primaryHref:"#lots",
+  primaryHref:"/#lots",
   primaryLabel:"Browse harvest lots",
   nav:[
     {label:"Harvest lots",href:"/#lots"},

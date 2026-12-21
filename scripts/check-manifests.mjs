@@ -33,6 +33,7 @@ for(const site of sites){
   const html=await read(`sites/${site}/index.html`);
   check(html.includes('rel="icon"')&&html.includes('/favicon.svg'),`${site}: browser-tab favicon is not linked in index.html`);
   const actionSource=await read(`${pub}/site-actions.js`);
+  check(!actionSource.includes("multipleOf"),`${site}: action schemas use unsupported multipleOf; enforce quantity precision in the action handler instead`);
   if(site!=="market")check(actionSource.includes("registerBridgeActions"),`${site}: owner action module must expose separate bridge registration`);
   const bridgeHtml=await read(`${pub}/bridge/action-bridge.html`);
   check(bridgeHtml.includes("../runtime/action-bridge.js"),`${site}: bridge HTML must load the official runtime action-bridge.js`);
@@ -88,10 +89,20 @@ for(const site of sites){
     check(actionSource.includes("https://haysel.pages.dev")&&actionSource.includes("https://87e87158.haysel.pages.dev"),`${site}: action bridge caller-origin allowlist does not match the deployed Market URLs`);
   }
   const siteSource=await read(`sites/${site}/src/site.js`);
+  const homeSource=await read(`sites/${site}/src/pages/Home.jsx`);
+  const anchorTargets=[...siteSource.matchAll(/href:"\/?#([a-z0-9-]+)"/g)].map(match=>match[1]);
+  const primaryTarget=siteSource.match(/primaryHref:"\/?#([a-z0-9-]+)"/);
+  if(primaryTarget)anchorTargets.push(primaryTarget[1]);
+  check(anchorTargets.length>0,`${site}: no in-page navigation targets are configured`);
+  for(const target of new Set(anchorTargets)){
+    check(homeSource.includes(`id="${target}"`),`${site}: configured navigation target #${target} is missing from Home.jsx`);
+  }
   check(siteSource.includes("heroImage:"),`${site}: hero must use a photographic image URL`);
   check(siteSource.includes("heroCreditUrl:"),`${site}: hero photo attribution link is missing`);
   check(headers.includes("https://upload.wikimedia.org"),`${site}: CSP does not allow the credited Wikimedia photo host`);
 }
+const layoutSource=await read("shared/components/Layout.jsx");
+check(layoutSource.includes('<a key={item.href} href={item.href}>'),"shared Layout must use native anchors so same-page navigation scrolls to its target");
 const market=json(await read("sites/market/public/agent-manifest.json"),"market manifest");
 const buyer=json(await read("sites/market/public/haysel_market.network.json"),"market network");
 const links=json(await read("sites/market/public/links.json"),"market links");

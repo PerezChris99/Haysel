@@ -63,6 +63,20 @@ export default function Home(){
    </div>
   </section>
 
+  <section className="section process-section" id="process">
+   <div className="container">
+    <div className="section-heading">
+     <div><span className="kicker">How a carrier offer moves</span><h2>Publish a route. Let buyers compare the trip.</h2></div>
+     <p className="lead" style={{maxWidth:420}}>Capacity and trip pricing remain under the carrier's control. A public quote is not a dispatch commitment.</p>
+    </div>
+    <ol className="workflow">
+     <li className="workflow-step"><span className="workflow-step-index">01 / LIST</span><h3>Publish capacity</h3><p>Set your origin, destination, payload, availability date and trip price.</p></li>
+     <li className="workflow-step"><span className="workflow-step-index">02 / QUOTE</span><h3>Match a real load profile</h3><p>Buyers compare the carrier's published route and payload against a selected farm lot.</p></li>
+     <li className="workflow-step"><span className="workflow-step-index">03 / CONFIRM</span><h3>Retain dispatch control</h3><p>The carrier rechecks its current fleet version and quote before its owner-origin action is confirmed.</p></li>
+    </ol>
+   </div>
+  </section>
+
   <section className="section" id="agent">
    <div className="container owner-section">
     <div className="owner-copy">
