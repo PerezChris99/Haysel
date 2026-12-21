@@ -26,5 +26,5 @@ test("offer comparison does not invent an offer when a route or capacity does no
  assert.equal(result.offers.length,0);
 });
 test("offer comparison rejects malformed peer catalogue data",()=>{
- assert.throws(()=>compareOffers({lots:[{id:"LOT-X",crop:"maize",quantityTonnes:"two"}],trucks,crop:"maize",quantity:2,destination:"Kampala",deadline:"2027-01-15"}),/invalid lot quantity/i);
+ assert.throws(()=>compareOffers({lots:[{id:"LOT-X",crop:"maize",quantityTonnes:"two",grade:"A",pricePerTonne:1200000,location:"Masindi",harvestDate:"2027-01-09",status:"available"}],trucks,crop:"maize",quantity:2,destination:"Kampala",deadline:"2027-01-15"}),/invalid lot quantity/i);
 });
