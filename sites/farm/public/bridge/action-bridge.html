@@ -1,1 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haysel Farm Action Bridge</title><meta name="robots" content="noindex,nofollow"></head><body><p>Haysel Farm secure action bridge. This page is opened by a peer agent to run an approved action on the Farm origin.</p><script type="module" src="/runtime/action-bridge.js"></script></body></html>
+<!doctype html>
+<!--
+  Action bridge. Other agent sites load this page in a hidden frame before they run
+  this site's network. It loads only bridge-actions.js from this origin.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <title>Haysel Farm action bridge</title>
+    <script type="module" src="../runtime/action-bridge.js"></script>
+  </head>
+  <body></body>
+</html>
