@@ -1,180 +1,166 @@
-# Cloudflare Pages deployment — Haysel's Git-connected setup
+# Manual Cloudflare Pages deployment
 
-This is the recommended first deployment path. It connects each Cloudflare Pages project directly to the GitHub repository so preview and production builds follow the `perez` → `main` release workflow.
+Haysel is a three-site static monorepo. Deploy it using **Git-connected Cloudflare Pages projects**. This guide uses the Cloudflare Dashboard; it does not require a ChatGPT plugin, Cloudflare API token or Wrangler CLI.
 
-## Why Git integration
+Cloudflare supports multiple Pages projects connected to the same repository. Each project has its own build output and production branch. The three apps share the root npm workspace, lockfile, shared components and verification scripts, so keep the repository root as the build root.
 
-The hackathon requires a publicly accessible, working HTTPS site; it does not mandate Cloudflare. Haysel already uses Cloudflare-specific response headers, peer origins and a three-site static setup, so Cloudflare Pages is the natural fit.
+Official guidance: [Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/), [monorepos](https://developers.cloudflare.com/pages/configuration/monorepos/), [build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/), and [build image/version settings](https://developers.cloudflare.com/pages/configuration/build-image/).
 
-Use Git integration when creating the projects. Cloudflare says a Direct Upload project cannot later be converted to Git integration. Git integration is better for Haysel because it can publish branch previews and production deployments from the configured release branch.
+## Projects and build settings
 
-Official guidance: [Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/), [monorepos](https://developers.cloudflare.com/pages/configuration/monorepos/), [build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/).
+Create these three projects from the same GitHub repository:
 
-## Three projects, one repository
+| Cloudflare Pages project | Production branch | Build output directory | Build command |
+|---|---|---|---|
+| `haysel-market` | `main` | `sites/market/dist` | See Market command below |
+| `haysel-farm` | `main` | `sites/farm/dist` | See Farm command below |
+| `haysel-haul` | `main` | `sites/haul/dist` | See Haul command below |
 
-All three Pages projects use the same GitHub repository: [PerezChris99/Haysel](https://github.com/PerezChris99/Haysel).
+For **all three projects**, use:
 
-| Project name | Production branch | Repository root | Build output directory | Expected public URL |
-|---|---|---|---|---|
-| `haysel-market` | `main` | repository root | `sites/market/dist` | `https://haysel-market.pages.dev` |
-| `haysel-farm` | `main` | repository root | `sites/farm/dist` | `https://haysel-farm.pages.dev` |
-| `haysel-haul` | `main` | repository root | `sites/haul/dist` | `https://haysel-haul.pages.dev` |
+| Setting | Value |
+|---|---|
+| Git repository | `PerezChris99/Haysel` |
+| Production branch | `main` |
+| Framework preset | None |
+| Root directory (advanced) | Leave blank (repository root) |
+| Node.js build version | `22.23.4` |
+| `NODE_VERSION` build variable | `22.23.4` |
+| `SKIP_DEPENDENCY_INSTALL` build variable | `1` |
+| Preview deployments | Enabled for `perez` |
+| Build watch paths | Leave unset for the first deployment |
 
-Use the following build command for each of the three projects:
+The build command explicitly runs `npm ci`. Set `SKIP_DEPENDENCY_INSTALL=1` so the Pages build environment does not run a second automatic dependency installation before the command. The root `.nvmrc` also pins Node.js to `22.23.4`; `NODE_VERSION` makes the dashboard setting explicit.
+
+The project-specific commands run the shared manifest validations, all tests and the dependency audit, but compile only the site that the project will publish. This avoids compiling all three sites independently in each of the three Pages projects.
+
+### Haysel Market
+
+**Build command:**
 
 ```bash
-npm ci --no-audit --no-fund && npm audit --audit-level=high && npm run check:manifests && npm run check:agentic-sites && npm test && npm run build
+npm ci --no-audit --no-fund && npm audit --audit-level=high && npm run check:manifests && npm run check:agentic-sites && npm test && npm run build:market && npm run check:build-output:market
 ```
 
-The build is intentionally run at the repository root. The workspace lockfile, shared UI components and release checks live there. Do not set the root directory to `sites/market`, `sites/farm` or `sites/haul`; those paths would hide the shared root dependencies and build scripts. Only the output directory changes per project.
+**Build output directory:** `sites/market/dist`
 
-The root `.nvmrc` file pins Node.js to `22.23.4`. Leave build watch-path filters unset during initial setup so shared components, manifests, tests, scripts and the root lockfile all trigger builds.
+### Haysel Farm
 
-The same full build runs for each project. This uses extra build minutes but ensures each published site is built only after all three applications and their shared assets pass the same checks.
+**Build command:**
 
-## Before you start
+```bash
+npm ci --no-audit --no-fund && npm audit --audit-level=high && npm run check:manifests && npm run check:agentic-sites && npm test && npm run build:farm && npm run check:build-output:farm
+```
 
-You need:
+**Build output directory:** `sites/farm/dist`
 
-- A Cloudflare account.
-- Access to the GitHub account that owns `PerezChris99/Haysel`.
-- Permission to install Cloudflare's Workers & Pages GitHub App for this repository.
-- The ability to authorise Cloudflare OAuth for the private Haysel Cloudflare Pages ChatGPT plugin.
+### Haysel Haul
 
-No Cloudflare API key or GitHub personal access token needs to be pasted into ChatGPT.
+**Build command:**
 
-## Step 1 — Open Cloudflare
+```bash
+npm ci --no-audit --no-fund && npm audit --audit-level=high && npm run check:manifests && npm run check:agentic-sites && npm test && npm run build:haul && npm run check:build-output:haul
+```
 
-1. Open the [Cloudflare Dashboard](https://dash.cloudflare.com/).
-2. Sign in or create a Cloudflare account.
-3. Select the account where Haysel should be hosted.
-4. Open **Workers & Pages**.
-5. Click **Create application**.
-6. Choose **Pages**.
-7. Choose **Import an existing Git repository**.
+**Build output directory:** `sites/haul/dist`
 
-Do not choose Direct Upload for the initial projects. Direct Upload and Git integration are different project creation paths, and Cloudflare does not let you convert a Direct Upload project to Git integration later.
+## Step 1 — Open Cloudflare Pages
 
-## Step 2 — Connect GitHub
+1. Go to the [Cloudflare Dashboard](https://dash.cloudflare.com/) and sign in.
+2. Select the Cloudflare account where Haysel should be hosted.
+3. Open **Workers & Pages**.
+4. Choose **Create application** (or **Create**), then select **Pages**.
+5. Select **Import an existing Git repository**.
+
+Do not choose Direct Upload. Direct Upload and Git integration are different project creation paths; Cloudflare does not let you convert a Direct Upload project to Git integration later.
+
+## Step 2 — Authorise GitHub
 
 1. Choose **GitHub** as the Git provider.
-2. If prompted, click **Install and Authorize** for the Cloudflare Workers & Pages GitHub App.
-3. Sign in to the GitHub account `PerezChris99`.
-4. Grant Cloudflare access to the `Haysel` repository. Choose repository-only access if the permission screen offers that choice.
+2. When prompted, install/authorise Cloudflare's **Workers & Pages** GitHub App.
+3. Sign in as `PerezChris99`.
+4. Grant the app access to `PerezChris99/Haysel`. Choose repository-only access if GitHub offers that option.
 5. Return to Cloudflare and select `PerezChris99/Haysel`.
 
-This permission is separate from Cloudflare OAuth for the ChatGPT plugin. Both are needed for fully automated Git-connected deployment and Cloudflare API management.
+This GitHub App authorisation is the only external account authorisation needed for Git-connected Pages builds. Do not paste a GitHub token, Cloudflare token, password or MFA code into ChatGPT.
 
-## Step 3 — Create Haysel Market
+## Step 3 — Create the three Pages projects
 
-Use these settings:
+Create `haysel-market`, `haysel-farm` and `haysel-haul` one at a time from **Workers & Pages → Create application → Pages → Import an existing Git repository**.
 
-| Cloudflare setting | Value |
-|---|---|
-| Project name | `haysel-market` |
-| Production branch | `main` |
-| Framework preset | None / no framework preset |
-| Build command | The full root build command above |
-| Build output directory | `sites/market/dist` |
-| Root directory (advanced) | Repository root / leave the root setting blank |
-| Node.js version | `22.23.4` from the root `.nvmrc` |
+For each one:
+1. Select `PerezChris99/Haysel`.
+2. Set the production branch to `main`.
+3. Leave Framework preset as **None**.
+4. Leave Root directory blank so the command runs from the repository root.
+5. Paste that site's exact build command and output directory from this guide.
+6. Under build environment variables, add `NODE_VERSION=22.23.4` and `SKIP_DEPENDENCY_INSTALL=1`.
+7. Keep preview deployments enabled for `perez`.
+8. Leave build watch-path filters unset initially.
+9. Select **Save and Deploy**.
 
-Keep Preview deployments enabled for custom branches, including `perez`.
+Repeat for all three projects. Each project will run its own install, dependency audit, manifest preflight, complete test suite, site-specific Vite build and site-specific output integrity check.
 
-Click **Save and Deploy**. Cloudflare will clone the repository, run the command, build Market/Farm/Haul, and publish only `sites/market/dist` for this project.
+## What the build verifies
 
-## Step 4 — Create Haysel Farm
+The checks performed before a deployment are:
 
-Repeat **Workers & Pages → Create application → Pages → Import an existing Git repository**. Select the same `PerezChris99/Haysel` repository.
+- `npm ci` installs exactly from the committed npm lockfile.
+- `npm audit --audit-level=high` fails the build for high or critical dependency findings.
+- `npm run check:manifests` validates network manifests, discovery files, peer origins, action bridges, CORS/CSP declarations and workspace-lock consistency.
+- `npm run check:agentic-sites` runs the local public-site preflight for all three sites.
+- `npm test` runs the repository's Node test suite.
+- The site-specific build vendors the 38 pinned nsDeploy runtime files with Git blob SHA-1 verification, then runs Vite.
+- The site-specific output check confirms required published files, JSON artifacts, bridge/runtime files and per-site JavaScript/CSS gzip budgets.
 
-Use:
+The full local build remains available:
 
-| Cloudflare setting | Value |
-|---|---|
-| Project name | `haysel-farm` |
-| Production branch | `main` |
-| Framework preset | None / no framework preset |
-| Build command | The same full root build command |
-| Build output directory | `sites/farm/dist` |
-| Root directory (advanced) | Repository root / leave the root setting blank |
-| Node.js version | `22.23.4` from the root `.nvmrc` |
-
-Keep Preview deployments enabled for `perez`, then click **Save and Deploy**.
-
-## Step 5 — Create Haysel Haul
-
-Repeat the Git import again using:
-
-| Cloudflare setting | Value |
-|---|---|
-| Project name | `haysel-haul` |
-| Production branch | `main` |
-| Framework preset | None / no framework preset |
-| Build command | The same full root build command |
-| Build output directory | `sites/haul/dist` |
-| Root directory (advanced) | Repository root / leave the root setting blank |
-| Node.js version | `22.23.4` from the root `.nvmrc` |
-
-Keep Preview deployments enabled for `perez`, then click **Save and Deploy**.
-
-## How automatic deployments will work
-
-The branch flow will be:
-
-1. Commit and push a change to `perez`.
-2. Cloudflare Pages builds preview deployments for the three sites from `perez`.
-3. Review the preview sites.
-4. Open a pull request from `perez` to `main` and merge it.
-5. Cloudflare Pages builds production deployments from `main`.
-6. Fast-forward `perez` to the merged `main` head so the branch heads stay identical.
-
-Cloudflare Pages performs these builds itself. They are not GitHub Actions workflows. Removing GitHub Actions to preserve the exhausted Actions quota does not prevent Pages from building deployments after Git pushes.
-
-## Optional — manage Cloudflare from ChatGPT using MCP
-
-A private ChatGPT plugin named **Haysel Cloudflare Pages** has already been created. It connects to Cloudflare's official API MCP endpoint:
-
-```text
-https://mcp.cloudflare.com/mcp
+```bash
+npm ci
+npm audit --audit-level=high
+npm run check:manifests
+npm run check:agentic-sites
+npm test
+npm run build
 ```
 
-To connect it:
+The local full build compiles Market, Farm and Haul and validates all three output directories together.
 
-1. Open [Haysel Cloudflare Pages](https://chatgpt.com/plugins/plugins_6b293f2c2d4081918396ff6f921cb451).
-2. Add or enable the private plugin when prompted.
-3. Choose **Connect** / **Sign in to Cloudflare**.
-4. Complete the official Cloudflare OAuth screen.
-5. Select the Cloudflare account where Haysel should live.
-6. Grant the Pages read/write permissions needed to manage Pages projects and deployments. Do not grant unrelated DNS, Workers, billing or account-administration permissions for this task.
-7. Return to this conversation and ask to inspect the Cloudflare Pages account.
+## How deployments work
 
-The plugin does not embed a Cloudflare API token. Credentials remain with Cloudflare. The account owner must authorise OAuth, and the GitHub App must separately be allowed to access the Haysel repository.
+- Push to `perez` → Cloudflare creates preview deployments for each connected project.
+- Review the three preview URLs.
+- Merge the `perez` pull request into `main`.
+- Cloudflare builds and deploys production from `main`.
+- Fast-forward `perez` to the new `main` head so both branches stay in sync.
 
-Once connected, I can use Cloudflare's official API MCP to inspect the account, list and configure the Pages projects, and inspect deployment status. A successful API response does not prove a site is live; the public sites still need browser and conformance testing.
+Initially, every repository change triggers all three Pages projects. Keep watch-path filters unset until the first complete deployment has passed; later, we can optimise filters without accidentally skipping shared dependencies or verification changes.
 
-See [the MCP setup notes](cloudflare-mcp.md) and [Cloudflare's official MCP documentation](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/).
+## After deployment — do not skip
 
-## After the first deployments
+A successful build means static files were published. It does **not** prove the live application or agent network works end to end.
 
-Do not treat a successful project creation or build log as hackathon readiness. Verify:
+Verify each public URL:
 
-1. Each public URL opens over HTTPS.
-2. Each site's `agent-manifest.json`, network JSON, `links.json` and `/.well-known/nsdeploy.json` load correctly.
-3. Runtime JavaScript, images, action bridges, 404 page, response headers and SPA route fallback work.
-4. Market can read Farm and Haul public data cross-origin.
-5. Run `npm run check:conformance` against all three live URLs. This runs the pinned official Cognizant Stage 1 checker, including Farm/Haul checks using Market's origin.
-6. Use a fresh browser profile to test real BYOK inference, peer-consent prompts, peer execution and honest failure/decline handling.
-7. Run Lighthouse or equivalent mobile, accessibility and performance checks.
-8. Keep all three sites public and unrestricted during judging.
+- `https://haysel-market.pages.dev`
+- `https://haysel-farm.pages.dev`
+- `https://haysel-haul.pages.dev`
 
-## Manual fallback
+Then check:
+1. Each URL loads over HTTPS and serves the correct site.
+2. `/agent-manifest.json`, each network JSON file, `/links.json`, and both `/.well-known/nsdeploy*.json` discovery files return valid JSON.
+3. `_headers` and `_redirects` behave as expected, including the Farm/Haul owner-origin action bridge.
+4. Market can read Farm and Haul public catalogues cross-origin.
+5. Run `npm run check:conformance` against the live sites. It invokes the repository's pinned Cognizant Stage 1 checker.
+6. Test real browser BYOK inference, peer consent, peer execution, owner-origin writes, cancellation/refusal and ambiguous/unknown outcomes.
+7. Run Lighthouse or equivalent mobile, performance and accessibility checks.
 
-The repository includes a guarded Wrangler script for manual publishing from a local checkout. It is a fallback only. Use it after the Git-connected Pages projects exist and the complete manual release checks pass. Do not create Direct Upload projects as the initial deployment route.
+The sample lots, routes, quotes and prices remain fictional demonstration fixtures. Do not present them as live stock, confirmed carriers, real prices or bookings.
 
-## Current status
+## Current deployment status
 
-- Private Haysel Cloudflare Pages ChatGPT plugin: **created**.
-- Cloudflare OAuth: **awaiting account-owner authorisation**.
-- Cloudflare GitHub App repository access: **awaiting authorisation**.
-- Three Git-connected Pages projects: **not yet created**.
-- Public deployments and official Stage 1 checks: **not yet performed**.
+- Repository configured for three separate Git-connected Pages projects: **yes**.
+- Cloudflare account selected: **not yet**.
+- Cloudflare GitHub App authorised for this repository: **not yet verified**.
+- Pages projects created: **no evidence yet**.
+- Public production deployments and Stage 1 conformance: **not yet verified**.
