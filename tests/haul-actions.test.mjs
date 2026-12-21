@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {webcrypto} from "node:crypto";
+import {HaulOperations} from "../sites/haul/public/site-actions.js";
+import {resetStorage} from "./helpers/storage.mjs";
+globalThis.crypto??=webcrypto;
+const MARKET="https://haysel-market.pages.dev";
+test("haul quote filters route, capacity and availability",()=>{resetStorage();const result=HaulOperations.quoteTruck({origin:"Masindi",destination:"Kampala",minCapacity:2,availableBy:"2027-01-15"});assert.equal(result.ok,true);assert.equal(result.quotes.length,1);assert.equal(result.quotes[0].id,"TRK-MAS-010");});
+test("haul reservation is version checked and idempotent for the same request ID",async()=>{resetStorage();const truck=HaulOperations.quoteTruck().quotes[0];const args={truckId:truck.id,buyerRef:"REQ-TEST-200",expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip};const first=await HaulOperations.reserveTruck(args,{requestId:"haul-request-1",callerOrigin:MARKET});const replay=await HaulOperations.reserveTruck(args,{requestId:"haul-request-1",callerOrigin:MARKET});assert.equal(first.ok,true);assert.deepEqual(replay,first);assert.equal(HaulOperations.quoteTruck().quotes.some(x=>x.id===truck.id),false);});
+test("haul refuses changed arguments on a reused request ID and stale fleet versions",async()=>{resetStorage();const truck=HaulOperations.quoteTruck().quotes[0];const args={truckId:truck.id,buyerRef:"REQ-TEST-200",expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip};await HaulOperations.reserveTruck(args,{requestId:"haul-request-2",callerOrigin:MARKET});const mismatch=await HaulOperations.reserveTruck({...args,buyerRef:"REQ-TEST-201"},{requestId:"haul-request-2",callerOrigin:MARKET});assert.equal(mismatch.code,"REQUEST_ID_REUSE_MISMATCH");const stale=await HaulOperations.reserveTruck({...args,buyerRef:"REQ-TEST-202"},{requestId:"haul-request-3",callerOrigin:MARKET});assert.equal(stale.code,"STALE_FLEET");});
