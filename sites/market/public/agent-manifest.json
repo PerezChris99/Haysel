@@ -1,0 +1,11 @@
+{
+  "spec_version":"0.2",
+  "brand":"Haysel Market",
+  "networks":[{"name":"haysel_market","front_man":"haysel_buyer","hocon":"./haysel_market.network.json","description":"Buyer-side agentic site for a harvest deal. Discovers farm and haulage agents, compares their published offers and coordinates visitor-authorized actions.","tags":["open-agentic-web","agriculture","procurement","peer-delegation"],"sample_queries":["I need two tonnes of maize delivered to Kampala by 15 January 2027.","Find a farm lot and a truck and show me the combined deal.","Compare the complete cost of available offers.","Reserve this deal after I review the lot and truck."]}],
+  "llm_router":{"base_url":"https://api.otari.ai/api/v1","mock":false,"byok_router":"https://api.otari.ai/api/v1"},
+  "allowed_peers":["https://haysel-farm.pages.dev","https://haysel-haul.pages.dev"],
+  "peer_policy":{"mode":"closed","deny_origins":[],"note":"Only the published Haysel Farm and Haysel Haul origins are permitted. The browser runtime requires visitor consent before peer contact. No private context or visitor keys are forwarded."},
+  "linking":{"protocol":"nsdeploy-link/v1","exports":[{"network":"haysel_market","front_man":"haysel_buyer","aliases":["haysel_market","haysel_buyer","haysel"],"url":"haysel_market"}],"imports":[{"network":"haysel_market","reference":"haysel_farm","description":"Farm-owned maize and other harvest lots, including visitor-confirmed lot reservation."},{"network":"haysel_market","reference":"haysel_haul","description":"Carrier-owned truck capacity and route quotes, including visitor-confirmed truck reservation."}],"link_updates":{"mode":"browser-local"}},
+  "deployment":{"mode":"static","self_contained_runtime":true,"browser_mock":false,"direct_byok":true,"direct_mcp_requires_cors":true,"public_mcp_facade":false},
+  "actions":{"version":1,"module":"./site-actions.js","bridge":"./bridge/action-bridge.html","agentTools":["get_market_state","create_request","confirm_deal"]}
+}
