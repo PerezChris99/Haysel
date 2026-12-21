@@ -1,11 +1,30 @@
-# Haysel demo script (target: under 2 minutes)
+# Haysel demo script — public hackathon video
 
-1. Open Haysel Market and introduce the request: two tonnes of maize delivered to Kampala by Friday.
-2. Select **Run the Haysel deal**. Point out that no API key is required for the guided demonstration.
-3. Show the farm's sample lots and the haulage quote returned from their separate public sites.
-4. Show the selected lot, truck, line-item costs, total and why the combination was selected.
-5. Open the review dialog. Explain that a demo receipt is not a real inventory reservation; the live action path requires owner-origin confirmations and returns receipts.
-6. Open the Farm and Haul sites to show that each publishes its own agent and public catalogue.
-7. Show each deployed site's official conformance result once those checks have been run.
+**Target length:** 1 minute 50 seconds.  
+**Required:** browser footage, entrant's own spoken explanation, public YouTube upload. No AI narration and no unlicensed third-party music.
 
-Use the entrant's own voice. Do not add AI narration. Keep the final video below two minutes.
+## Record the live path, not only the keyless snapshot
+
+Before recording, deploy all three sites, run the official Stage 1 checker, configure a valid browser-compatible BYOK provider in the browser, and verify cross-origin peer calls. Use a fresh browser profile. Never show the API key or include it in screen recordings.
+
+1. **0:00–0:12 — Problem.** “A buyer needs produce and transport, but farms and carriers are separate businesses with separate information and authority.”
+2. **0:12–0:25 — Three independent websites.** Briefly show Market, Farm and Haul each have their own public agent manifest and network URL.
+3. **0:25–0:42 — Request.** In Market's live agent, ask for a specific crop, quantity, destination and delivery date. Do not show provider secrets.
+4. **0:42–1:05 — Interoperability.** Show the runtime's named consent prompt for Farm and Haul. Approve the read, then show the trace of both peer networks and the site-owned actions they call.
+5. **1:05–1:25 — Grounded result.** Show the compatible lot and truck, line-item prices, quantity, destination and source IDs. Explain that the model cannot invent stock, price or capacity.
+6. **1:25–1:40 — User control.** If a write is actually verified, show the Farm and Haul owner-origin confirmations and their receipts. Otherwise, do not attempt a write; show the read-only comparison instead.
+7. **1:40–1:50 — Why it matters.** “Each business owns its own website and actions. The buyer's browser composes the networks with permission; Haysel does not centralize every supplier.”
+
+## Keyless guided demo (backup only)
+
+The Market page's guided demo is useful as a fallback when a visitor has no API key. It can use published JSON catalogue snapshots or a clearly labelled local sample snapshot. Those catalogues are static fixtures and its receipt is browser-local demonstration state. It does **not** prove live agent inference, cross-origin delegation, real inventory or a real shipment booking. Do not use that path as the main proof of Open Agentic Web interoperability.
+
+## Recording quality checklist
+
+- Keep the whole video under 2:00; aim for 1:50.
+- Show the project running in a real desktop browser, not slides alone.
+- Narrate in the entrant's own voice.
+- Hide browser secrets, personal data, API keys and account dashboards.
+- Do not include copyrighted music or trademarks without permission.
+- Make the YouTube video publicly visible and paste its URL into the Devpost submission.
+- Capture genuine full-page or viewport screenshots separately; diagrams in repository documentation are explanatory illustrations, not website screenshots.

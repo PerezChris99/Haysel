@@ -50,6 +50,7 @@ Requires Node.js 22 or newer.
 ```bash
 npm ci
 npm run check:manifests
+npm run check:agentic-sites
 npm run test
 npm run build
 ```
@@ -94,11 +95,13 @@ Application work is developed on `perez`. No GitHub Actions workflow is present 
 - [Conformance procedure](docs/conformance.md)
 - [CI and verification policy](docs/ci-policy.md)
 - [Hackathon requirements and judging plan](docs/hackathon-guide.md)
+- [Reusable agent-site preflight tool](docs/agentic-site-preflight.md)
+- [Submission description draft](docs/submission-description.md)
 - [Decisions](docs/decisions.md)
 - [Problems and fixes](docs/problems.md)
 - [Backlog](docs/backlog.md)
 - [Demo script](docs/demo-script.md)
 
-## License
+## License and third-party notices
 
-MIT. See [LICENSE](LICENSE).
+Haysel-authored source is MIT-licensed; see [LICENSE](LICENSE). The pinned nsDeploy browser runtime is separately licensed under Apache-2.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt). npm dependencies remain under their respective package licences.

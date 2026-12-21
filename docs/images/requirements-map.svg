@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+<title id="title">Open Agentic Web requirements mapped to Haysel</title>
+<desc id="desc">A requirements-to-evidence map showing public JSON agent manifests, browser runtime, agent interface and BYOK, peer-site networks and consent, project description, public video, screenshots and official conformance checks. Source items are implemented but hosted verification is outstanding; submission media is not yet captured.</desc>
+<defs><style>
+.bg{fill:#f5f2e9}.head{font:700 30px system-ui,sans-serif;fill:#10233d}.sub{font:500 16px system-ui,sans-serif;fill:#53657b}.col{font:700 14px system-ui,sans-serif;fill:#53657b;letter-spacing:1.2px}.card{fill:#fff;stroke:#d6deea;stroke-width:2}.req{font:650 18px system-ui,sans-serif;fill:#10233d}.detail{font:500 14px system-ui,sans-serif;fill:#53657b}.ok{fill:#e6f3ec;stroke:#93c6a9}.pending{fill:#fff3d8;stroke:#e6c06a}.bad{font:700 12px system-ui,sans-serif;fill:#6c4b00}.muted{font:700 12px system-ui,sans-serif;fill:#315d46}
+</style></defs>
+<rect class="bg" width="1200" height="680"/>
+<text x="55" y="58" class="head">Challenge requirement → Haysel proof</text>
+<text x="56" y="88" class="sub">This is a source-level map, not a claim that deployed Stage 1 checks have passed.</text>
+<text x="70" y="137" class="col">WHAT THE CHALLENGE ASKS FOR</text>
+<text x="636" y="137" class="col">WHERE HAYSEL IMPLEMENTS IT</text>
+<text x="1000" y="137" class="col">EVIDENCE</text>
+
+<g>
+<rect x="56" y="158" width="1088" height="72" rx="12" class="card"/>
+<text x="78" y="188" class="req">1 · Public JSON network</text><text x="78" y="211" class="detail">Manifest + portable network definitions + links</text>
+<text x="637" y="188" class="req">Each site publishes agent-manifest.json</text><text x="637" y="211" class="detail">Market, Farm and Haul own their network JSON</text>
+<rect x="1000" y="178" width="122" height="32" rx="16" class="ok"/><text x="1017" y="199" class="muted">IN SOURCE</text>
+</g>
+<g>
+<rect x="56" y="244" width="1088" height="72" rx="12" class="card"/>
+<text x="78" y="274" class="req">2 · Browser runtime</text><text x="78" y="297" class="detail">Run the published agent network in-browser</text>
+<text x="637" y="274" class="req">Pinned nsDeploy runtime</text><text x="637" y="297" class="detail">38 verified runtime assets vendored per site on build</text>
+<rect x="1000" y="264" width="122" height="32" rx="16" class="ok"/><text x="1017" y="285" class="muted">IN SOURCE</text>
+</g>
+<g>
+<rect x="56" y="330" width="1088" height="72" rx="12" class="card"/>
+<text x="78" y="360" class="req">3 · User + agent interface</text><text x="78" y="383" class="detail">Interact, choose provider and supply a key</text>
+<text x="637" y="360" class="req">Runtime UI on all three sites</text><text x="637" y="383" class="detail">OpenAI-compatible default and BYOK provider settings</text>
+<rect x="1000" y="350" width="122" height="32" rx="16" class="pending"/><text x="1012" y="371" class="bad">BROWSER TEST</text>
+</g>
+<g>
+<rect x="56" y="416" width="1088" height="72" rx="12" class="card"/>
+<text x="78" y="446" class="req">4 · Website + peer interaction</text><text x="78" y="469" class="detail">Grounded site actions; optional other agent sites</text>
+<text x="637" y="446" class="req">Market delegates to Farm and Haul</text><text x="637" y="469" class="detail">Consent, allowlists and owner-origin action bridges</text>
+<rect x="1000" y="436" width="122" height="32" rx="16" class="pending"/><text x="1012" y="457" class="bad">HOSTED TEST</text>
+</g>
+<g>
+<rect x="56" y="502" width="1088" height="72" rx="12" class="card"/>
+<text x="78" y="532" class="req">5 · Description + video + images</text><text x="78" y="555" class="detail">Text, public YouTube demo under two minutes</text>
+<text x="637" y="532" class="req">Description and storyboard drafted</text><text x="637" y="555" class="detail">Entrant's own voice and genuine site screenshots still needed</text>
+<rect x="1000" y="522" width="122" height="32" rx="16" class="pending"/><text x="1012" y="543" class="bad">MEDIA TODO</text>
+</g>
+<g>
+<rect x="56" y="588" width="1088" height="62" rx="12" class="card"/>
+<text x="78" y="625" class="req">6 · Public Stage 1 conformance</text>
+<text x="637" y="625" class="req">Pinned official checker + three-site procedure</text>
+<rect x="1000" y="603" width="122" height="32" rx="16" class="pending"/><text x="1012" y="624" class="bad">NOT RUN LIVE</text>
+</g>
+</svg>

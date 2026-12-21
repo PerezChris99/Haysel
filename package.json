@@ -23,7 +23,9 @@
     "preview:haul": "npm --workspace haysel-haul run preview",
     "check:conformance": "bash scripts/check-conformance.sh",
     "deploy:pages": "bash scripts/deploy.sh --deploy",
-    "check:build-output": "node scripts/check-build-output.mjs"
+    "check:build-output": "node scripts/check-build-output.mjs",
+    "check:agentic-site": "node scripts/check-agentic-site.mjs",
+    "check:agentic-sites": "npm run check:agentic-site -- sites/market/public && npm run check:agentic-site -- sites/farm/public && npm run check:agentic-site -- sites/haul/public"
   },
   "engines": {
     "node": ">=22.12.0",
