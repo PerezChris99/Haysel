@@ -1,12 +1,32 @@
-import React,{useEffect,useState} from "react";
+import React,{useEffect,useRef,useState} from "react";
 
 export default function AgentAssistant(){
   const [state,setState]=useState("loading");
   const [detail,setDetail]=useState("");
+  const mountRef=useRef(null);
+  const bootPromiseRef=useRef(null);
+
   useEffect(()=>{
     let active=true;
-    import(/* @vite-ignore */ "/runtime/index.js")
-      .then(({boot})=>boot("#haysel-agent"))
+    const mount=mountRef.current;
+
+    if(!mount){
+      setState("error");
+      setDetail("Agent mount element is unavailable.");
+      return()=>{active=false;};
+    }
+
+    // The nsDeploy runtime imperatively renders inside this element. It must
+    // remain an empty React boundary for the lifetime of the agent instance.
+    if(!bootPromiseRef.current){
+      bootPromiseRef.current=import(/* @vite-ignore */ "/runtime/index.js")
+        .then(({boot})=>{
+          if(typeof boot!=="function")throw new Error("Agent runtime does not export boot().");
+          return boot(mount);
+        });
+    }
+
+    bootPromiseRef.current
       .then(()=>{if(active)setState("ready");})
       .catch(error=>{
         if(active){
@@ -14,8 +34,10 @@ export default function AgentAssistant(){
           setDetail(error?.message||"The browser agent runtime could not start.");
         }
       });
+
     return()=>{active=false;};
   },[]);
+
   return <section className="agent-widget" aria-labelledby="haysel-agent-title">
     <div className="agent-widget-head">
       <div><span className="kicker">Browser agent</span><h3 id="haysel-agent-title">Ask Haysel Market</h3></div>
@@ -25,9 +47,8 @@ export default function AgentAssistant(){
       </span>
     </div>
     <p className="agent-intro">The conversational path uses your own provider key. It stays in this browser and is not sent to peer sites.</p>
+    {state==="loading"&&<p className="muted" role="status">Loading the browser agent…</p>}
     {state==="error"&&<div className="notice error" role="alert">{detail}. The guided demo remains available above.</div>}
-    <div id="haysel-agent" className="agent-mount" aria-label="Haysel Market live agent">
-      {state==="loading"&&<p className="muted">Loading the browser agent…</p>}
-    </div>
+    <div ref={mountRef} id="haysel-agent" className="agent-mount" aria-label="Haysel Market live agent"/>
   </section>;
 }
