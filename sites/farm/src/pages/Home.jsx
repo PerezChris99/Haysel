@@ -63,6 +63,20 @@ export default function Home(){
    </div>
   </section>
 
+  <section className="section process-section" id="process">
+   <div className="container">
+    <div className="section-heading">
+     <div><span className="kicker">How a farm offer moves</span><h2>From harvest details to a buyer-reviewed lot.</h2></div>
+     <p className="lead" style={{maxWidth:420}}>The farm remains the source of truth for its listing. Haysel makes the published details easier for buyers and their agents to read.</p>
+    </div>
+    <ol className="workflow">
+     <li className="workflow-step"><span className="workflow-step-index">01 / PREPARE</span><h3>Describe the lot</h3><p>Record crop, grade, origin, quantity, harvest date and an asking price in UGX.</p></li>
+     <li className="workflow-step"><span className="workflow-step-index">02 / PUBLISH</span><h3>Keep the offer on your site</h3><p>Buyers discover the listing from this Farm catalogue, not from a central marketplace copy.</p></li>
+     <li className="workflow-step"><span className="workflow-step-index">03 / REVIEW</span><h3>Approve each reservation</h3><p>The owner-origin agent rechecks the latest version and price, then asks for explicit confirmation.</p></li>
+    </ol>
+   </div>
+  </section>
+
   <section className="section" id="agent">
    <div className="container owner-section">
     <div className="owner-copy">

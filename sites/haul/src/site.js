@@ -10,7 +10,7 @@ export const siteConfig={
   heroCredit:"Photo: US Army Africa / John Hanson · CC BY 2.0",
   heroCreditUrl:"https://commons.wikimedia.org/wiki/File:Bananas_transported_by_truck_in_Uganda,_2010.jpg",
   footerNote:"Haysel Haul is an independent carrier-side listing demonstration. Vehicles, route quotes and availability are sample fixtures, not live dispatch data.",
-  primaryHref:"#fleet",
+  primaryHref:"/#fleet",
   primaryLabel:"Browse fleet offers",
   nav:[
     {label:"Fleet offers",href:"/#fleet"},
