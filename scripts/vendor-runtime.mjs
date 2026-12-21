@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { access, copyFile, mkdir, readFile, rename, rm, unlink, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative as relativePath, resolve, sep } from "node:path";
+import { copyFile, mkdir, readFile, rename, rm, unlink, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative as relativePath, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
