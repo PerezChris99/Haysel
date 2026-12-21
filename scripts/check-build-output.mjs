@@ -1,7 +1,6 @@
-import {access,readFile,readdir,stat} from "node:fs/promises";
-import {createHash} from "node:crypto";
+import {access,readFile,readdir} from "node:fs/promises";
 import {gzipSync} from "node:zlib";
-import {resolve,dirname,join,relative} from "node:path";
+import {resolve,dirname,join} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");

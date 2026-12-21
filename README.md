@@ -41,7 +41,7 @@ Peer networks execute in the visitor's browser through the official nsDeploy run
 
 ## Demo data and production boundary
 
-The committed sample lots and trucks are demonstration fixtures. When served as static files, browser-local reservations are not a globally authoritative inventory ledger and do not protect against two different visitors reserving the same asset. A production operator must connect the site-owned actions to an authoritative inventory/reservation service with durable idempotency, concurrency control and a reconciliation strategy. This boundary is deliberately visible in the product rather than hidden behind a success message.
+The committed sample lots and trucks are demonstration fixtures. Market reads published Farm and Haul JSON catalogue snapshots; those files do not update when an individual visitor changes browser-local demo state. Browser-local reservations are not a globally authoritative inventory ledger and do not protect against two different visitors reserving the same asset. A production operator must connect the site-owned actions to an authoritative inventory/reservation service with durable idempotency, concurrency control and a reconciliation strategy. This boundary is deliberately visible in the product rather than hidden behind a success message.
 
 ## Development
 

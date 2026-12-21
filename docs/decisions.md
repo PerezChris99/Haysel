@@ -35,3 +35,6 @@
 | D-022 | Run `npm audit --audit-level=high` in CI. | High and critical advisory findings must be visible before release; do not silently bypass dependency security review. |
 
 | D-023 | Add a post-build integrity check with gzip budgets for each static site. | Source-level checks cannot prove the correct runtime, bridge and static files were copied into the production bundles. Check actual dist artefacts and keep browser assets within measured size limits. |
+
+| D-024 | Farm and Haul sample reservations require the browser Web Locks API; otherwise writes fail closed. | The localStorage demo needs cross-context serialization for its local concurrency tests. It must not silently run without a lock and imply safe reservation behavior. |
+| D-025 | Quantities use 0.001-tonne increments and all UGX totals must remain safe integers. | Keeps Farm, Haul and Market contracts consistent and avoids precision loss in monetary calculations. |
