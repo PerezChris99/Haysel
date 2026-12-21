@@ -18,3 +18,5 @@
 ## Re-audit rule
 
 Do not close a finding because code exists. Record the exact command and evidence after running it. P0/P1 findings that need a deployed origin remain open until their deployment gate is completed.
+
+| P-011 | P1 at first build | Vite 8's Rolldown bundler rejects the previous Rollup `output.manualChunks` object configuration. | Removed the unnecessary manual chunk override from all three Vite apps; the next workflow run must verify the production builds. | Fixed in source; rebuild pending |
