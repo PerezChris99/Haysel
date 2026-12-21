@@ -28,6 +28,7 @@ For **all three projects**, use:
 | `NODE_VERSION` build variable | `22.23.4` |
 | `SKIP_DEPENDENCY_INSTALL` build variable | `1` |
 | Preview deployments | Enabled for `perez` |
+| Build system | V2 or V3 (required for Pages monorepo projects; choose V3 if available) |
 | Build watch paths | Leave unset for the first deployment |
 
 The build command explicitly runs `npm ci`. Set `SKIP_DEPENDENCY_INSTALL=1` so the Pages build environment does not run a second automatic dependency installation before the command. The root `.nvmrc` also pins Node.js to `22.23.4`; `NODE_VERSION` makes the dashboard setting explicit.
