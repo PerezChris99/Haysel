@@ -88,7 +88,7 @@ export function isPeerUnavailableError(error,{timedOut=false}={}){
   const status=error?.response?.status;
   if([404,408,500,502,503,504].includes(status))return true;
   if(error?.response)return false;
-  return ["ERR_NETWORK","ERR_CANCELED","ECONNABORTED","ETIMEDOUT"].includes(error?.code);
+  return ["ERR_NETWORK","ECONNABORTED","ETIMEDOUT"].includes(error?.code);
 }
 
 export async function loadPeerOffers({crop,quantity,destination,deadline}){

@@ -29,7 +29,7 @@ export default function GuidedDemo(){
    setOffers(data.offers);
    if(!data.offers.length){
     setDeal(null);
-    setError(data.sourceMode==="local_demo_snapshot"?"The local demo snapshot has no matching lot-and-truck combination for these request details.":"Both peer catalogues responded, but no matching lot-and-truck combination satisfies crop, quantity, route and delivery date.");
+    setError(data.sourceMode==="local_demo_snapshot"?"The local demo snapshot has no matching lot-and-truck combination for these request details.":"Published Farm and Haul catalogue snapshots were retrieved, but no matching lot-and-truck combination satisfies crop, quantity, route and delivery date.");
     return;
    }
    setDeal(data.offers[0]);setStatus("success");
@@ -58,7 +58,7 @@ export default function GuidedDemo(){
    {status==="loading"&&<div className="panel" style={{padding:25}}><span className="kicker">Connecting</span><h3>Reading independent offers…</h3><p className="muted">The guided demo tries the Farm and Haul public catalogues first. If either is not deployed yet, it uses the local demonstration snapshot and labels the source.</p></div>}
    {status==="error"&&<div className="notice error" role="alert">{error}<div style={{marginTop:12}}><Button variant="ghost" onClick={run}>Retry</Button></div></div>}
    {status==="success"&&deal&&<>
-    {demoSource?<div className="notice warning"><strong>Local guided-demo snapshot.</strong> Published peer snapshots were unavailable: {demoSource}. The deal below is demonstration data and does not prove cross-origin peer connectivity.</div>:<div className="notice">Published Farm and Haul snapshots responded. Received {offers.length} matching combination{offers.length===1?"":"s"}; the lowest complete total is shown first.</div>}
+    {demoSource?<div className="notice warning"><strong>Local guided-demo snapshot.</strong> Published peer snapshots were unavailable: {demoSource}. The deal below is demonstration data and does not prove cross-origin peer connectivity.</div>:<div className="notice">Published Farm and Haul catalogue snapshots were retrieved. Received {offers.length} matching combination{offers.length===1?"":"s"}; the lowest complete total is shown first.</div>}
     <DealCard deal={deal} onConfirm={()=>setConfirmOpen(true)} confirmed={Boolean(receipt)}/>
     {receipt&&<div className="notice"><strong>Demo receipt recorded</strong><br/>Reference {receipt.id}<br/>Browser-local demonstration state only; no real inventory or carrier was reserved.</div>}
    </>}
