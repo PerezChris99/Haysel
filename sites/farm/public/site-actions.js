@@ -6,11 +6,12 @@ const DEMO_LOTS=[
 {id:"LOT-MAS-003",crop:"beans",quantityTonnes:1.8,grade:"A",unit:"tonnes",pricePerTonne:2400000,location:"Masindi",harvestDate:"2027-01-12",status:"available"}
 ];
 const copy=value=>JSON.parse(JSON.stringify(value));
-function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.lots)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version))return parsed;}catch{}return{version:0,lots:copy(DEMO_LOTS),receipts:[],idempotency:{}}}
+const makeId=prefix=>`${prefix}-${globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
+function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.lots)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version)&&parsed.idempotency)return parsed;}catch{}return{version:0,lots:copy(DEMO_LOTS),receipts:[],idempotency:{}}}
 function saveStore(state){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
 function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200;}
 function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
-async function withLock(fn){if(navigator.locks?.request)return navigator.locks.request("haysel-farm-inventory-v1",{mode:"exclusive"},fn);return fn();}
+async function withLock(fn){const lock=globalThis.navigator?.locks?.request;if(typeof lock==="function")return globalThis.navigator.locks.request("haysel-farm-inventory-v1",{mode:"exclusive"},fn);return fn();}
 export const FarmOperations={
  listLots({crop="",minQuantity=0}={}){const s=readStore();const lots=s.lots.filter(l=>l.status==="available"&&(!crop||l.crop===crop.toLowerCase())&&l.quantityTonnes>=minQuantity);return{ok:true,publisher:"Haysel Farm",catalogueKind:"browser-local-demo",version:s.version,lots:copy(lots)};},
  async reserveLot(args,{requestId,callerOrigin}={}){
@@ -27,8 +28,9 @@ export const FarmOperations={
    if(lot.status!=="available")return{ok:false,code:"LOT_UNAVAILABLE",reason:"That lot is no longer available."};
    if(lot.pricePerTonne!==args.expectedPricePerTonne)return{ok:false,code:"PRICE_CHANGED",reason:"The lot price changed. Read the current catalogue and ask the visitor to review the updated total."};
    lot.status="reserved";lot.reservedFor=args.buyerRef;s.version+=1;
-   const result={ok:true,reservation:{receiptId:`FARM-${crypto.randomUUID()}`,lotId:lot.id,buyerRef:args.buyerRef,quantityTonnes:lot.quantityTonnes,pricePerTonne:lot.pricePerTonne,status:"reserved_on_this_browser_origin",reservedAt:new Date().toISOString()},version:s.version,scope:"browser-local-demo"};
-   s.receipts.unshift(result.reservation);s.idempotency[requestId]={fingerprint,result};saveStore(s);return copy(result);
+   const reservation={receiptId:makeId("FARM"),lotId:lot.id,buyerRef:args.buyerRef,quantityTonnes:lot.quantityTonnes,pricePerTonne:lot.pricePerTonne,status:"reserved_on_this_browser_origin",reservedAt:new Date().toISOString()};
+   const result={ok:true,reservation,version:s.version,scope:"browser-local-demo"};
+   s.receipts.unshift(reservation);s.idempotency[requestId]={fingerprint,result};saveStore(s);return copy(result);
   });
  }
 };

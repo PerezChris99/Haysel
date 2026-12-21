@@ -5,13 +5,14 @@ const DEMO_TRUCKS=[
 {id:"TRK-KYA-014",capacityTonnes:5,origin:"Kiryandongo",destination:"Kampala",pricePerTrip:1300000,availableDate:"2027-01-11",status:"available"}
 ];
 const copy=value=>JSON.parse(JSON.stringify(value));
-function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.trucks)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version))return parsed;}catch{}return{version:0,trucks:copy(DEMO_TRUCKS),receipts:[],idempotency:{}}}
-function saveStore(s){localStorage.setItem(STORAGE_KEY,JSON.stringify(s))}
-function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200}
-function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])))}
-async function withLock(fn){if(navigator.locks?.request)return navigator.locks.request("haysel-haul-fleet-v1",{mode:"exclusive"},fn);return fn()}
+const makeId=prefix=>`${prefix}-${globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
+function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.trucks)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version)&&parsed.idempotency)return parsed;}catch{}return{version:0,trucks:copy(DEMO_TRUCKS),receipts:[],idempotency:{}}}
+function saveStore(s){localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
+function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200;}
+function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
+async function withLock(fn){const lock=globalThis.navigator?.locks?.request;if(typeof lock==="function")return globalThis.navigator.locks.request("haysel-haul-fleet-v1",{mode:"exclusive"},fn);return fn();}
 export const HaulOperations={
- quoteTruck({origin="",destination="",minCapacity=0,availableBy=""}={}){const s=readStore();const trucks=s.trucks.filter(t=>t.status==="available"&&(!origin||t.origin.toLowerCase()===origin.toLowerCase())&&(!destination||t.destination.toLowerCase()===destination.toLowerCase())&&t.capacityTonnes>=minCapacity&&(!availableBy||t.availableDate<=availableBy));return{ok:true,publisher:"Haysel Haul",catalogueKind:"browser-local-demo",version:s.version,quotes:copy(trucks)}},
+ quoteTruck({origin="",destination="",minCapacity=0,availableBy=""}={}){const s=readStore();const trucks=s.trucks.filter(t=>t.status==="available"&&(!origin||t.origin.toLowerCase()===origin.toLowerCase())&&(!destination||t.destination.toLowerCase()===destination.toLowerCase())&&t.capacityTonnes>=minCapacity&&(!availableBy||t.availableDate<=availableBy));return{ok:true,publisher:"Haysel Haul",catalogueKind:"browser-local-demo",version:s.version,quotes:copy(trucks)};},
  async reserveTruck(args,{requestId,callerOrigin}={}){
   if(callerOrigin&&callerOrigin!==MARKET_ORIGIN)return{ok:false,code:"CALLER_NOT_ALLOWED",reason:"This haulage action is not available to the calling origin."};
   if(!validRequestId(requestId))return{ok:false,code:"REQUEST_ID_REQUIRED",reason:"A stable action request ID is required."};
@@ -26,8 +27,9 @@ export const HaulOperations={
    if(truck.status!=="available")return{ok:false,code:"TRUCK_UNAVAILABLE",reason:"That truck is no longer available."};
    if(truck.pricePerTrip!==args.expectedPricePerTrip)return{ok:false,code:"PRICE_CHANGED",reason:"The trip quote changed. Read the current fleet and ask the visitor to review the updated total."};
    truck.status="reserved";truck.reservedFor=args.buyerRef;s.version+=1;
-   const result={ok:true,reservation:{receiptId:`HAUL-${crypto.randomUUID()}`,truckId:truck.id,buyerRef:args.buyerRef,capacityTonnes:truck.capacityTonnes,pricePerTrip:truck.pricePerTrip,origin:truck.origin,destination:truck.destination,status:"reserved_on_this_browser_origin",reservedAt:new Date().toISOString()},version:s.version,scope:"browser-local-demo"};
-   s.receipts.unshift(result.reservation);s.idempotency[requestId]={fingerprint,result};saveStore(s);return copy(result);
+   const reservation={receiptId:makeId("HAUL"),truckId:truck.id,buyerRef:args.buyerRef,capacityTonnes:truck.capacityTonnes,pricePerTrip:truck.pricePerTrip,origin:truck.origin,destination:truck.destination,status:"reserved_on_this_browser_origin",reservedAt:new Date().toISOString()};
+   const result={ok:true,reservation,version:s.version,scope:"browser-local-demo"};
+   s.receipts.unshift(reservation);s.idempotency[requestId]={fingerprint,result};saveStore(s);return copy(result);
   });
  }
 };
