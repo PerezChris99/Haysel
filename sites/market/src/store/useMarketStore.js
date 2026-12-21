@@ -1,2 +1,0 @@
-import {create} from "zustand";
-export const useMarketStore=create(set=>({request:null,offers:[],deal:null,receipt:null,status:"idle",error:null,setStatus:status=>set({status,error:null}),setRequest:request=>set({request}),setOffers:offers=>set({offers}),setDeal:deal=>set({deal}),setReceipt:receipt=>set({receipt}),setError:error=>set({error,status:"error"}),reset:()=>set({request:null,offers:[],deal:null,receipt:null,status:"idle",error:null})}));
