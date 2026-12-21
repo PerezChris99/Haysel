@@ -91,19 +91,19 @@ for(const site of sites){
   check(!headers.includes("https://api.otari.ai"),`${site}: hosted Otari must not be configured as a browser router`);
   if(site==="market")check(headers.includes("X-Frame-Options: DENY"),"market: X-Frame-Options must remain DENY because no peer action bridge is shared");
   else check(!headers.includes("X-Frame-Options: DENY"),`${site}: X-Frame-Options DENY blocks the Market action bridge; rely on the exact CSP frame-ancestors allowlist`);
-  const callerOrigins=["https://haysel.pages.dev"];
+  const callerOrigins=["https://haysel.pages.dev","https://perez.haysel.pages.dev"];
   if(site!=="market"){
     for(const callerOrigin of callerOrigins){
       check(headers.includes(callerOrigin)&&headers.includes("frame-ancestors"),`${site}: CSP does not permit Market action-bridge caller ${callerOrigin}`);
     }
-    check(actionSource.includes("https://haysel.pages.dev")&&!actionSource.includes("87e87158.haysel.pages.dev"),site + ": action bridge caller-origin allowlist must use only the canonical Market URL");
+    check(actionSource.includes("https://haysel.pages.dev")&&actionSource.includes("https://perez.haysel.pages.dev")&&!actionSource.includes("87e87158.haysel.pages.dev"),site + ": action bridge must trust canonical Market and stable branch preview only");
   }
   const siteSource=await read(`sites/${site}/src/site.js`);
   const homeSource=await read(`sites/${site}/src/pages/Home.jsx`);
   if(site!=="market"){
     check(homeSource.includes("https://haysel.pages.dev/#guided-demo"),site + ": buyer workflow CTA must point to the canonical Market hostname");
     check(!homeSource.includes("87e87158.haysel.pages.dev"),site + ": retired Market hostname must not remain in public navigation");
-    check(actionSource.includes('const MARKET_ORIGINS=["https://haysel.pages.dev"];'),site + ": action bridge must trust only the canonical Market origin");
+    check(actionSource.includes('const MARKET_ORIGINS=["https://haysel.pages.dev","https://perez.haysel.pages.dev"];'),site + ": action bridge must trust production Market and stable branch preview");
     check(!actionSource.includes("87e87158.haysel.pages.dev"),site + ": retired Market hostname must not be trusted by owner-origin actions");
   }
   const anchorTargets=[...siteSource.matchAll(/href:"\/?#([a-z0-9-]+)"/g)].map(match=>match[1]);

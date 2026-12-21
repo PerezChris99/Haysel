@@ -1,4 +1,4 @@
-const MARKET_ORIGINS=["https://haysel.pages.dev"];
+const MARKET_ORIGINS=["https://haysel.pages.dev","https://perez.haysel.pages.dev"];
 const STORAGE_KEY="haysel.haul.action-state.v1";
 const DEMO_TRUCKS=[
 {id:"TRK-MAS-010",capacityTonnes:3,origin:"Masindi",destination:"Kampala",pricePerTrip:900000,availableDate:"2027-01-10",status:"available"},

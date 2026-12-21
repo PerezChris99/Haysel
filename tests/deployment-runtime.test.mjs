@@ -55,11 +55,12 @@ test("all published navigation and peer trust use the canonical production Marke
     const home=await read(`../sites/${site}/src/pages/Home.jsx`);
     assert.ok(home.includes("https://haysel.pages.dev/#guided-demo"),`${site} CTA does not open the canonical Market workflow`);
     const actions=await read(`../sites/${site}/public/site-actions.js`);
-    assert.ok(actions.includes('const MARKET_ORIGINS=["https://haysel.pages.dev"];'),`${site} bridge does not trust the canonical caller exclusively`);
+    assert.ok(actions.includes('const MARKET_ORIGINS=["https://haysel.pages.dev","https://perez.haysel.pages.dev"];'),`${site} bridge must trust production Market and its stable branch preview`);
     assert.ok(!actions.includes("87e87158.haysel.pages.dev"),`${site} bridge still trusts the retired hostname`);
     const headers=await read(`../sites/${site}/public/_headers`);
     assert.ok(headers.includes("frame-ancestors https://haysel.pages.dev"),`${site} CSP does not allow the canonical Market action bridge`);
-    assert.ok(!headers.includes("87e87158.haysel.pages.dev"),`${site} CSP still trusts the retired Market hostname`);
+    assert.ok(headers.includes("https://perez.haysel.pages.dev"),`${site} CSP must permit the stable Market branch preview`);
+    assert.ok(!headers.includes("87e87158.haysel.pages.dev"),`${site} CSP still trusts the retired deployment-specific hostname`);
   }
 });
 

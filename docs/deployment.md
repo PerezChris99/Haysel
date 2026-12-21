@@ -160,7 +160,7 @@ Initially, every repository change triggers all three Pages projects. Keep watch
 
 ## After deployment — do not skip
 
-Use these canonical production project URLs as the public share links: [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). The deployment-specific `87e87158.haysel.pages.dev` hostname is not the canonical Market URL and must not be used for peer discovery or action-bridge trust. Farm and Haul allow only `https://haysel.pages.dev` as the Market caller origin.
+Use these canonical production project URLs as the public share links: [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). The deployment-specific `87e87158.haysel.pages.dev` hostname is not the canonical Market URL and must not be used for peer discovery or action-bridge trust. Farm and Haul allow the production Market origin `https://haysel.pages.dev` and the stable `perez` branch preview `https://perez.haysel.pages.dev` for preview testing. The deployment-specific `87e87158.haysel.pages.dev` alias is rejected.
 
 A successful build means static files were published. It does **not** prove the live application or agent network works end to end. Each build now publishes a unique deployment version. An already-open tab checks for a new version every 30 seconds and performs a full page reload when one is detected. The HTML, refresh watcher and version endpoint use `Cache-Control: no-store`; hashed Vite assets are immutable.
 
