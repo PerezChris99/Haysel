@@ -65,7 +65,7 @@ npm --prefix sites/market run preview -- --host 0.0.0.0
 ```
 
 
-## Cloudflare Pages preview deployment
+## Deployment\n\nSee [Cloudflare Pages deployment preparation](docs/deployment.md) for the three project setup, preview/production commands, branch guard and hosted acceptance checks. The hackathon does not mandate a specific website host; Cloudflare Pages is the host already configured in this repository.\n\n## Cloudflare Pages preview deployment
 
 After the local checks pass and the three Cloudflare Pages projects have been created, publish preview builds from the development branch:
 
@@ -86,7 +86,7 @@ Create the Pages projects and configure the account/token outside this repositor
 | `main` | Production/release branch |
 | `perez` | Development branch |
 
-Application work is developed on `perez`. No GitHub Actions workflow is present or expected to run. The maintainer executes the local verification commands and records evidence before merging or deploying. Release approval still requires deployed cross-origin conformance and a live provider/browser check.
+Application work is committed and pushed to `perez`, then merged into `main` by pull request using a merge commit. After the merge, fast-forward `perez` to `main` so the branch heads stay identical. See [the branch and release policy](docs/branch-policy.md). No GitHub Actions workflow is present or expected to run. The maintainer executes the local verification commands and records evidence before merging or deploying. Release approval still requires deployed cross-origin conformance and a live provider/browser check.
 
 ## Documentation
 
