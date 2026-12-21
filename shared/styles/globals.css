@@ -272,3 +272,22 @@ html{scroll-padding-top:94px}
  .hero--market .hero-aside,.hero--farm .hero-aside{right:10px;left:10px}
  .process-section .workflow-step{min-height:0}
 }
+
+/* Full-width owner workflow: publishing context first, browser agent directly below it. */
+.owner-section{
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+  align-items:stretch;
+}
+.owner-section > *{min-width:0;width:100%}
+.owner-copy{width:100%;padding-top:0}
+.owner-copy h2,.owner-copy p{max-width:none}
+.owner-copy h2{font-size:clamp(1.75rem,2.8vw,2.5rem);margin:8px 0}
+.owner-copy p{margin-block:8px}
+.agent-widget{width:100%;min-width:0}
+.agent-intro,.agent-mount{width:100%;max-width:none}
+@media(max-width:700px){
+  .owner-section{grid-template-columns:minmax(0,1fr);gap:14px}
+  .owner-copy h2{font-size:clamp(1.65rem,7vw,2.15rem)}
+  .agent-widget{padding:17px}
+}

@@ -28,7 +28,7 @@
   },
   "allowed_peers": [
     "https://haysel.pages.dev",
-    "https://87e87158.haysel.pages.dev"
+    "https://perez.haysel.pages.dev"
   ],
   "peer_policy": {
     "mode": "closed",

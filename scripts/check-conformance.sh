@@ -6,10 +6,10 @@ AGENTIC_WEB_REPO="${AGENTIC_WEB_REPO:-https://github.com/cognizant-ai-labs/agent
 # Pin the public Stage 1 checker so a future upstream change cannot silently alter this run.
 VALIDATOR_REF="${AGENTIC_WEB_VALIDATOR_REF:-59efd7299d35fc4b49153d3c8436178a2c523254}"
 CHECKOUT="${AGENTIC_WEB_CHECKOUT:-${ROOT}/.cache/agentic-web}"
-MARKET_URL="${HAYSEL_MARKET_URL:-https://haysel-market.pages.dev/}"
-FARM_URL="${HAYSEL_FARM_URL:-https://haysel-farm.pages.dev/}"
-HAUL_URL="${HAYSEL_HAUL_URL:-https://haysel-haul.pages.dev/}"
-MARKET_ORIGIN="${HAYSEL_MARKET_ORIGIN:-https://haysel-market.pages.dev}"
+MARKET_URL="${HAYSEL_MARKET_URL:-https://haysel.pages.dev/}"
+FARM_URL="${HAYSEL_FARM_URL:-https://hayselfarm.pages.dev/}"
+HAUL_URL="${HAYSEL_HAUL_URL:-https://hayselhaul.pages.dev/}"
+MARKET_ORIGIN="${HAYSEL_MARKET_ORIGIN:-https://haysel.pages.dev}"
 
 if ! command -v node >/dev/null 2>&1; then
   echo "Node.js 22+ is required." >&2

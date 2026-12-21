@@ -83,3 +83,41 @@ test("deployment generator returns a unique version and the required public scri
 test("deployment generator refuses an unknown site name",()=>{
   assert.throws(()=>createDeploymentAssets("warehouse"),/Unknown Haysel site/);
 });
+
+test("official conformance checker defaults to the three canonical production sites",async()=>{
+  const script=await read("../scripts/check-conformance.sh");
+  assert.ok(script.includes('MARKET_URL="${HAYSEL_MARKET_URL:-https://haysel.pages.dev/}"'));
+  assert.ok(script.includes('FARM_URL="${HAYSEL_FARM_URL:-https://hayselfarm.pages.dev/}"'));
+  assert.ok(script.includes('HAUL_URL="${HAYSEL_HAUL_URL:-https://hayselhaul.pages.dev/}"'));
+  assert.ok(script.includes('MARKET_ORIGIN="${HAYSEL_MARKET_ORIGIN:-https://haysel.pages.dev}"'));
+  assert.ok(!script.includes("haysel-market.pages.dev"));
+  assert.ok(!script.includes("haysel-farm.pages.dev"));
+  assert.ok(!script.includes("haysel-haul.pages.dev"));
+});
+
+test("hash navigation scrolls after client-rendered sections are mounted",async()=>{
+  const shell=await read("../shared/components/SiteShell.jsx");
+  assert.match(shell,/const\{pathname,hash\}=useLocation\(\)/);
+  assert.match(shell,/requestAnimationFrame/);
+  assert.match(shell,/scrollIntoView\(\{behavior:"auto",block:"start"\}\)/);
+  assert.match(shell,/\[pathname,hash\]/);
+});
+
+test("owner publishing context and browser agent use the full width in a vertical flow",async()=>{
+  const styles=await read("../shared/styles/globals.css");
+  assert.match(styles,/\.owner-section\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(styles,/\.owner-section > \*\{min-width:0;width:100%\}/);
+  assert.match(styles,/\.agent-widget\{width:100%;min-width:0\}/);
+});
+
+test("all navigation and network footer links use current public site origins",async()=>{
+  const footer=await read("../shared/components/Footer.jsx");
+  assert.ok(footer.includes('href="https://haysel.pages.dev/"'));
+  assert.ok(footer.includes('href="https://hayselfarm.pages.dev/"'));
+  assert.ok(footer.includes('href="https://hayselhaul.pages.dev/"'));
+  assert.ok(!footer.includes("87e87158.haysel.pages.dev"));
+  for(const site of ["farm","haul"]){
+    const manifest=JSON.parse(await read(`../sites/${site}/public/agent-manifest.json`));
+    assert.deepEqual(manifest.allowed_peers,["https://haysel.pages.dev","https://perez.haysel.pages.dev"]);
+  }
+});
