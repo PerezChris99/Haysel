@@ -21,6 +21,7 @@ for(const site of sites){
   const network=json(await read(`${pub}/${name}.network.json`),`${pub}/${name}.network.json`);
   const links=json(await read(`${pub}/links.json`),`${pub}/links.json`);
   const discovery=json(await read(`${pub}/.well-known/nsdeploy.json`),`${pub}/.well-known/nsdeploy.json`);
+  const agentDiscovery=json(await read(`${pub}/.well-known/nsdeploy-agent.json`),`${pub}/.well-known/nsdeploy-agent.json`);
   const bridge=json(await read(`${pub}/bridge/agent-manifest.json`),`${pub}/bridge/agent-manifest.json`);
   const actions=manifest.actions||{};
   check(actions.version===1,`${site}: action protocol version must be 1`);
@@ -51,6 +52,9 @@ for(const site of sites){
   check(manifest.peer_policy?.mode==="closed",`${site}: peer policy must be closed`);
   check(Array.isArray(manifest.allowed_peers),`${site}: allowed_peers must be an array`);
   check(discovery?.protocol==="nsdeploy-link/v1",`${site}: discovery protocol is not nsdeploy-link/v1`);
+  check(manifest.agent_mcp?.protocol==="nsdeploy-agent-mcp/v1",`${site}: agent_mcp protocol is missing or invalid`);
+  check(manifest.agent_mcp?.available===false,`${site}: static MCP facade must be declared unavailable`);
+  check(agentDiscovery?.network===name&&agentDiscovery?.front_man===entry.front_man,`${site}: .well-known/nsdeploy-agent.json does not mirror agent identity`);
   check(discovery?.site===name,`${site}: discovery site does not match network name`);
   check(discovery?.exports?.some(x=>x.network===name&&x.front_man===entry.front_man),`${site}: discovery export does not match manifest`);
   check(Array.isArray(discovery?.imports),`${site}: discovery imports must be an array`);
