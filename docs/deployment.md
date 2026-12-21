@@ -65,6 +65,27 @@ npm ci --no-audit --no-fund && npm audit --audit-level=high && npm run check:man
 
 **Build output directory:** `sites/haul/dist`
 
+## Important — Pages is not Workers Builds
+
+Haysel's three frontends are static Vite sites. Create **Cloudflare Pages** projects, not Workers projects.
+
+You are in the wrong deployment flow if the build log contains:
+
+```text
+Executing user deploy command: npx wrangler deploy
+```
+
+That is the Workers Builds deploy-command stage. `wrangler deploy` deploys a Worker, not a Pages static-assets project. It cannot publish the output folders in this monorepo as three Pages sites.
+
+For Git-connected Pages:
+- The build configuration contains a **Build command** and **Build output directory**.
+- Pages automatically uploads the configured output directory after the build succeeds.
+- There is no custom `npx wrangler deploy` command to add for this Git integration workflow.
+
+In the Dashboard, go to **Workers & Pages** and create a **Pages** application. On the create screen, use **Import an existing Git repository** / **Continue to Pages** (not Create Worker, Workers Builds, or a Worker template). Confirm the project appears under the **Pages** area.
+
+If you already created a Worker project for this attempt, leave it in place until the Pages projects have been created and verified. Do not try to fix the Worker by changing `npx wrangler deploy` to another generic Wrangler command. The separate manual CLI fallback for an existing Pages project is `npx wrangler pages deploy <DIST_DIRECTORY> --project-name <PROJECT_NAME>`, but this is not the command to put in the Workers Builds deploy-command field.
+
 ## Step 1 — Open Cloudflare Pages
 
 1. Go to the [Cloudflare Dashboard](https://dash.cloudflare.com/) and sign in.
