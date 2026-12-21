@@ -13,7 +13,19 @@
 | P-007 | P1 at hosting audit | Static deep links to React Router routes and published network URLs need a host fallback to the SPA entry point. | Added `_redirects` with `/* /index.html 200` to all three public roots and made the manifest checker require it. | Fixed in source |
 | P-008 | P1 at runtime audit | Reusing bridge-availability action definitions for the local site agent hides those actions from the owner-local catalog. | Separate `registerActions` and `registerBridgeActions` exports share the same business functions; bridge modules use only the explicitly shared catalog. | Fixed in source |
 | P-009 | P1 at runtime audit | `X-Frame-Options: DENY` on Farm/Haul would block Market from loading the official remote read bridge. | Farm/Haul omit that legacy header and restrict `frame-ancestors` to the exact Market origin. Market retains DENY because it shares no peer actions. | Fixed in source |
-| P-010 | P1 | A local build/deploy environment and three Cloudflare Pages projects are not connected to this execution session. | Added a guarded deployment script; it requires existing Pages projects and credentials provided through environment variables. | Open — environment/hosting setup |
+| P-010 | P1 | Initial deployment execution was not connected to the three Cloudflare Pages projects. | The Git-connected Pages projects now build and publish from `main`; all three production checks succeeded on release `d778818` on 21 December 2026. New preview checks are required for every release candidate. | Deployment setup closed; hosted browser/conformance verification remains tracked by P-003/P-006 |
+
+
+
+## Submission-readiness audit findings
+
+| ID | Severity | Finding / root cause | Fix or evidence | Status |
+|---|---|---|---|---|
+| P-020 | P1 | Hash navigation could run before React had mounted the client-rendered section target, making navbar and CTA links appear inactive after a page load. | Route hash handling now waits for the React commit and scrolls the target into view; regression coverage added for the render timing. | Fixed in PR #14 candidate; browser preview verification pending |
+| P-021 | P1 | Farm/Haul peer allowlists and the shared footer retained a retired deployment-specific Market hostname. | Replaced it with the stable `perez` preview host or canonical production host as appropriate; regression assertions cover both manifests and footer. | Fixed in PR #14 candidate; build verification pending |
+| P-022 | P1 | The official conformance runner defaulted to obsolete Cloudflare hostnames, risking checks against the wrong origins. | Defaults now target `haysel.pages.dev`, `hayselfarm.pages.dev`, `hayselhaul.pages.dev` and the canonical Market origin; tests guard these values. | Fixed in PR #14 candidate; build verification pending |
+| P-023 | P1 | The pinned runtime offered Anthropic in its BYOK settings UI, but the sites' CSP did not allow `api.anthropic.com`. | Added the advertised provider origin to CSP on all three sites and a regression test for every BYOK provider origin. | Fixed in PR #14 candidate; build verification pending |
+| P-024 | P2 | The runtime persists BYOK profiles in browser storage; the former site copy did not clearly state that these values are not encrypted by Haysel. | Updated privacy/cookie text, security notes and agent-panel copy with storage and trusted-device guidance. | Documented in PR #14 candidate; build verification pending |
 
 ## CI quota decision
 
