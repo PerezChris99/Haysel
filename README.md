@@ -95,6 +95,7 @@ Application work is developed on `perez`. No GitHub Actions workflow is present 
 - [Conformance procedure](docs/conformance.md)
 - [CI and verification policy](docs/ci-policy.md)
 - [Hackathon requirements and judging plan](docs/hackathon-guide.md)
+- [Reusable agent-site preflight tool](docs/agentic-site-preflight.md)
 - [Submission description draft](docs/submission-description.md)
 - [Decisions](docs/decisions.md)
 - [Problems and fixes](docs/problems.md)
