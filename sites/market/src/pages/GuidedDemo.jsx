@@ -42,8 +42,8 @@ export default function GuidedDemo(){
   catch{setError("The browser could not save the demo receipt. Check storage permissions and try again.");}
   finally{setBusy(false);}
  }
- return <div className="grid-2" style={{alignItems:"start"}}>
-  <div className="panel" style={{padding:24}}>
+ return <div className="guided-layout">
+  <div className="guided-form-panel">
    <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center"}}><div><span className="kicker">Buyer request</span><h3 style={{fontSize:"1.25rem",margin:"8px 0 18px"}}>What do you need delivered?</h3></div><span className="pill">No key needed</span></div>
    <form onSubmit={e=>{e.preventDefault();run();}}>
     <div className="form-field"><label htmlFor="crop">Crop</label><select id="crop" name="crop" value={form.crop} onChange={set}><option value="maize">Maize</option><option value="beans">Beans</option><option value="rice">Rice</option></select></div>
@@ -53,9 +53,9 @@ export default function GuidedDemo(){
     <p className="muted" style={{fontSize:".78rem",marginBottom:0}}>No inference request is made. This Uganda example uses fictional sample offers in UGX; peer reads are attempted first, then a clearly labelled local snapshot if the peers are unavailable.</p>
    </form>
   </div>
-  <div style={{display:"grid",gap:16}}>
-   {status==="idle"&&<div className="panel" style={{padding:25,minHeight:260}}><span className="kicker">Deal workspace</span><h3 style={{fontSize:"1.35rem"}}>Your offer will appear here.</h3><p className="muted">The demo ranks complete lot-and-truck combinations by combined cost. Every amount and status comes from either published Farm and Haul catalogue snapshots or the clearly labelled local sample snapshot.</p><div className="pill">Farm catalogue · Haulage catalogue</div></div>}
-   {status==="loading"&&<div className="panel" style={{padding:25}}><span className="kicker">Connecting</span><h3>Reading independent offers…</h3><p className="muted">The guided demo tries the Farm and Haul public catalogues first. If either is not deployed yet, it uses the local demonstration snapshot and labels the source.</p></div>}
+  <div className="guided-result-column">
+   {status==="idle"&&<div className="deal-workspace deal-workspace--empty"><span className="kicker">Deal workspace</span><h3 style={{fontSize:"1.35rem"}}>Your offer will appear here.</h3><p className="muted">The demo ranks complete lot-and-truck combinations by combined cost. Every amount and status comes from either published Farm and Haul catalogue snapshots or the clearly labelled local sample snapshot.</p><div className="pill">Farm catalogue · Haulage catalogue</div></div>}
+   {status==="loading"&&<div className="deal-workspace"><span className="kicker">Connecting</span><h3>Reading independent offers…</h3><p className="muted">The guided demo tries the Farm and Haul public catalogues first. If either is not deployed yet, it uses the local demonstration snapshot and labels the source.</p></div>}
    {status==="error"&&<div className="notice error" role="alert">{error}<div style={{marginTop:12}}><Button variant="ghost" onClick={run}>Retry</Button></div></div>}
    {status==="success"&&deal&&<>
     {demoSource?<div className="notice warning"><strong>Local guided-demo snapshot.</strong> Published peer snapshots were unavailable: {demoSource}. The deal below is demonstration data and does not prove cross-origin peer connectivity.</div>:<div className="notice">Published Farm and Haul catalogue snapshots were retrieved. Received {offers.length} matching combination{offers.length===1?"":"s"}; the lowest complete total is shown first.</div>}

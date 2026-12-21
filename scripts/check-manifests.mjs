@@ -27,9 +27,11 @@ for(const site of sites){
   check(actions.version===1,`${site}: action protocol version must be 1`);
   check(actions.module==="./site-actions.js",`${site}: actions.module must be ./site-actions.js`);
   check(actions.bridge==="./bridge/action-bridge.html",`${site}: actions.bridge must point to the owner-origin bridge`);
-  for(const path of ["site-actions.js","bridge/action-bridge.html",".nojekyll","_headers","_redirects","404.html"]){
+  for(const path of ["site-actions.js","bridge/action-bridge.html",".nojekyll","_headers","_redirects","404.html","favicon.svg","logo.svg"]){
     check(await exists(`${pub}/${path}`),`${site}: missing public file ${path}`);
   }
+  const html=await read(`sites/${site}/index.html`);
+  check(html.includes('rel="icon"')&&html.includes('/favicon.svg'),`${site}: browser-tab favicon is not linked in index.html`);
   const actionSource=await read(`${pub}/site-actions.js`);
   if(site!=="market")check(actionSource.includes("registerBridgeActions"),`${site}: owner action module must expose separate bridge registration`);
   const bridgeHtml=await read(`${pub}/bridge/action-bridge.html`);
@@ -46,10 +48,14 @@ for(const site of sites){
   }
   const names=actions.agentTools||[];
   check(Array.isArray(names)&&names.length>0,`${site}: manifest actions.agentTools is empty`);
+  const frontManAgent=network?.tools?.find(agent=>agent.name===entry.front_man);
+  const networkToolRefs=frontManAgent?.tools||[];
+  check(Array.isArray(networkToolRefs),`${site}: front-man tools must be an array`);
   for(const actionName of names){
     check(actionSource.includes(`name:"${actionName}"`),`${site}: site-actions.js does not register ${actionName}`);
-    check(network?.tools?.some(agent=>(agent.tools||[]).includes(`website_${actionName}`)),`${site}: network does not expose website_${actionName}`);
+    check(!networkToolRefs.includes(`website_${actionName}`),`${site}: browser action website_${actionName} must not be declared as a network tool`);
   }
+  check(!networkToolRefs.some(ref=>typeof ref==="string"&&ref.startsWith("website_")),`${site}: browser-owned actions must stay in the CRUSE action catalogue, not network.tools`);
   check(manifest.peer_policy?.mode==="closed",`${site}: peer policy must be closed`);
   check(manifest.llm_router?.base_url==="https://api.openai.com/v1",`${site}: default inference router must be browser-callable OpenAI-compatible API`);
   check(manifest.llm_router?.byok_router==="https://api.openai.com/v1",`${site}: BYOK router default must match the browser-callable OpenAI endpoint`);
@@ -74,17 +80,25 @@ for(const site of sites){
   check(!headers.includes("https://api.otari.ai"),`${site}: hosted Otari must not be configured as a browser router`);
   if(site==="market")check(headers.includes("X-Frame-Options: DENY"),"market: X-Frame-Options must remain DENY because no peer action bridge is shared");
   else check(!headers.includes("X-Frame-Options: DENY"),`${site}: X-Frame-Options DENY blocks the Market action bridge; rely on the exact CSP frame-ancestors allowlist`);
-  const callerOrigin="https://haysel-market.pages.dev";
-  if(site!=="market")check(headers.includes(callerOrigin)&&headers.includes("frame-ancestors"),`${site}: CSP does not permit the Market action-bridge caller`);
-  for(let i=1;i<=4;i++)check(await exists(`${pub}/images/${site}-${i}.svg`),`${site}: missing local image ${site}-${i}.svg`);
+  const callerOrigins=["https://haysel.pages.dev","https://87e87158.haysel.pages.dev"];
+  if(site!=="market"){
+    for(const callerOrigin of callerOrigins){
+      check(headers.includes(callerOrigin)&&headers.includes("frame-ancestors"),`${site}: CSP does not permit Market action-bridge caller ${callerOrigin}`);
+    }
+    check(actionSource.includes("https://haysel.pages.dev")&&actionSource.includes("https://87e87158.haysel.pages.dev"),`${site}: action bridge caller-origin allowlist does not match the deployed Market URLs`);
+  }
+  const siteSource=await read(`sites/${site}/src/site.js`);
+  check(siteSource.includes("heroImage:"),`${site}: hero must use a photographic image URL`);
+  check(siteSource.includes("heroCreditUrl:"),`${site}: hero photo attribution link is missing`);
+  check(headers.includes("https://upload.wikimedia.org"),`${site}: CSP does not allow the credited Wikimedia photo host`);
 }
 const market=json(await read("sites/market/public/agent-manifest.json"),"market manifest");
 const buyer=json(await read("sites/market/public/haysel_market.network.json"),"market network");
 const links=json(await read("sites/market/public/links.json"),"market links");
 const marketHeaders=await read("sites/market/public/_headers");
 const peers=[
-  {origin:"https://haysel-farm.pages.dev",network:"haysel_farm",label:"Haysel Farm"},
-  {origin:"https://haysel-haul.pages.dev",network:"haysel_haul",label:"Haysel Haul"}
+  {origin:"https://hayselfarm.pages.dev",network:"haysel_farm",label:"Haysel Farm"},
+  {origin:"https://hayselhaul.pages.dev",network:"haysel_haul",label:"Haysel Haul"}
 ];
 for(const peer of peers){
   const url=`${peer.origin}/${peer.network}`;

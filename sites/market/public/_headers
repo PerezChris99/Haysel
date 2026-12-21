@@ -3,7 +3,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://haysel-farm.pages.dev https://haysel-haul.pages.dev https://api.openai.com https://openrouter.ai https://api.groq.com https://generativelanguage.googleapis.com; worker-src 'self' blob:; frame-src 'self' https://haysel-farm.pages.dev https://haysel-haul.pages.dev; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://upload.wikimedia.org; font-src 'self' data:; connect-src 'self' https://hayselfarm.pages.dev https://hayselhaul.pages.dev https://api.openai.com https://openrouter.ai https://api.groq.com https://generativelanguage.googleapis.com; worker-src 'self' blob:; frame-src 'self' https://hayselfarm.pages.dev https://hayselhaul.pages.dev; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
   Permissions-Policy: geolocation=(), microphone=(), camera=()
 
 /agent-manifest.json
@@ -28,4 +28,4 @@
 
 /bridge/action-bridge.html
   Access-Control-Allow-Origin: *
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors https://haysel-farm.pages.dev https://haysel-haul.pages.dev; base-uri 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://upload.wikimedia.org; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'

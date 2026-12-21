@@ -1,7 +1,7 @@
 import axios from "axios";
 
-const FARM_DEFAULT="https://haysel-farm.pages.dev";
-const HAUL_DEFAULT="https://haysel-haul.pages.dev";
+const FARM_DEFAULT="https://hayselfarm.pages.dev";
+const HAUL_DEFAULT="https://hayselhaul.pages.dev";
 const FARM_BASE=(import.meta.env?.VITE_FARM_ORIGIN||FARM_DEFAULT).replace(/\/$/,"");
 const HAUL_BASE=(import.meta.env?.VITE_HAUL_ORIGIN||HAUL_DEFAULT).replace(/\/$/,"");
 const ALLOWED_PEER_ORIGINS=new Set([new URL(FARM_DEFAULT).origin,new URL(HAUL_DEFAULT).origin]);

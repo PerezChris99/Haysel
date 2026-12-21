@@ -1,9 +1,9 @@
 {
- "version":1,
- "networks":{
-  "haysel_market":{
-   "haysel_farm":"https://haysel-farm.pages.dev/haysel_farm",
-   "haysel_haul":"https://haysel-haul.pages.dev/haysel_haul"
+  "version": 1,
+  "networks": {
+    "haysel_market": {
+      "haysel_farm": "https://hayselfarm.pages.dev/haysel_farm",
+      "haysel_haul": "https://hayselhaul.pages.dev/haysel_haul"
+    }
   }
- }
 }
