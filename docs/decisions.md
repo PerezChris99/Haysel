@@ -9,7 +9,7 @@
 | D-005 | Static demo reservations are labelled as browser-local demonstration state. | Static localStorage cannot provide cross-user inventory locking or durable global idempotency. |
 | D-006 | A distributed multi-origin deal is not described as atomic. | Static independent origins have no shared transaction coordinator. Partial and unknown outcomes must be reconciled. |
 | D-007 | Keep peer origins explicitly allowlisted and write access non-wildcard. | Minimizes cross-origin exposure. |
-| D-008 | The keyless demo attempts live public catalogue reads and falls back only to a clearly labelled local snapshot when a peer request fails. | Judges can run the walkthrough before the sites are deployed without confusing local fixtures with live peer results. The live agent path still fails closed. |
+| D-008 | The keyless demo reads published Farm and Haul catalogue snapshots and falls back only when a peer is unavailable. | It never substitutes local fixtures for malformed, rejected or otherwise invalid peer data. The UI clearly identifies published snapshots versus the local fallback; neither is a real-time inventory guarantee. |
 | D-009 | Farm and Haul bridge framing is restricted to the Market origin by CSP. | The official remote-action bridge needs a trusted caller origin to read peer actions; other origins remain excluded. |
 | D-010 | Site action handlers use the runtime `requestId`, compare argument fingerprints and recheck current inventory versions and prices. | Prevents duplicate writes within the owner-origin demo state and refuses stale proposals. Production handlers must also enforce durable idempotency and concurrency in their authoritative service. |
 | D-011 | Swahili is not shipped in this version. | An incomplete translation would be misleading; English is the only complete locale. |
@@ -26,10 +26,10 @@
 
 | D-017 | Load the published browser runtime by a Vite-ignored absolute URL from `/runtime/index.js`. | Runtime files are copied as public assets during prebuild; they are not application modules and must not be bundled by Vite. |
 
-| D-018 | Commit the npm workspace lockfile and use `npm ci` in CI. | A reproducible dependency tree must not be regenerated from semver ranges on every validation run. The current workflow uploads the generated lockfile temporarily so it can be committed. |
+| D-018 | Commit the npm workspace lockfile and use `npm ci` in CI. | A reproducible dependency tree must not be regenerated from semver ranges on every validation run. |
 | D-019 | Pin GitHub Actions dependencies to full commit SHAs. | Avoids mutable tag references in the verification pipeline; the pinned releases support the current Node 24 runner. |
 
-| D-020 | Commit the first generated npm workspace lockfile from the `perez` verification workflow only when it is missing. | The workflow uses `contents: write` only to bootstrap the lockfile on the development branch; it checks whether the file is already tracked and pushes a single bot commit with `[skip ci]`. All subsequent builds use `npm ci` against the committed lock. The workflow ignores lockfile-only pushes to avoid loops. |
+| D-020 | Remove the one-time lockfile bootstrap logic after the generated lockfile has been committed. | The regular verification workflow should remain read-only and consume the committed lockfile. |
 
 | D-021 | CI is read-only and requires the committed npm lockfile. | The initial lockfile bootstrap is complete; ongoing workflow runs verify it and use `npm ci` without write permissions. |
 | D-022 | Run `npm audit --audit-level=high` in CI. | High and critical advisory findings must be visible before release; do not silently bypass dependency security review. |

@@ -83,19 +83,34 @@ async function readJson(url,signal){
   if(!response.data||typeof response.data!=="object"||Array.isArray(response.data))throw new Error("Peer returned an invalid JSON object.");
   return response.data;
 }
+export function isPeerUnavailableError(error,{timedOut=false}={}){
+  if(timedOut)return true;
+  const status=error?.response?.status;
+  if([404,408,500,502,503,504].includes(status))return true;
+  if(error?.response)return false;
+  return ["ERR_NETWORK","ERR_CANCELED","ECONNABORTED","ETIMEDOUT"].includes(error?.code);
+}
+
 export async function loadPeerOffers({crop,quantity,destination,deadline}){
   const farm=checkedBase(FARM_BASE),haul=checkedBase(HAUL_BASE);
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
+  let timedOut=false;
+  const timeout=setTimeout(()=>{timedOut=true;controller.abort();},12000);
   try{
-    const [farmData,haulData]=await Promise.all([
-      readJson(`${farm}/peer-data/lots.json`,controller.signal),
-      readJson(`${haul}/peer-data/trucks.json`,controller.signal)
-    ]);
+    let farmData,haulData;
+    try{
+      [farmData,haulData]=await Promise.all([
+        readJson(`${farm}/peer-data/lots.json`,controller.signal),
+        readJson(`${haul}/peer-data/trucks.json`,controller.signal)
+      ]);
+    }catch(error){
+      error.demoFallbackAllowed=isPeerUnavailableError(error,{timedOut});
+      throw error;
+    }
     return compareOffers({
       lots:farmData.lots,trucks:haulData.trucks,
       publisherFarm:farmData.publisher||"Haysel Farm",publisherHaul:haulData.publisher||"Haysel Haul",
-      crop,quantity,destination,deadline,sourceMode:"live_peer_catalogues"
+      crop,quantity,destination,deadline,sourceMode:"published_peer_snapshots"
     });
   }finally{clearTimeout(timeout);}
 }

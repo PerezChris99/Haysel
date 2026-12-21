@@ -54,7 +54,7 @@ npm run test
 npm run build
 ```
 
-The build downloads the official nsDeploy browser runtime from a pinned upstream commit into each site's `public/runtime/` folder. The vendor script verifies each Git blob SHA-1 before writing; the runtime files are not patched. A network connection is required on first build. The three sites are independent Vite builds and produce `sites/<site>/dist/`.
+The committed `package-lock.json` pins the complete workspace dependency tree for repeatable `npm ci` installations. GitHub Actions runs manifest checks, dependency audit, automated tests and all three production builds on development and release branches. The build downloads the official nsDeploy browser runtime from a pinned upstream commit into each site's `public/runtime/` folder. The vendor script verifies each Git blob SHA-1 before writing; the runtime files are not patched. A network connection is required on first build. The three sites are independent Vite builds and produce `sites/<site>/dist/`.
 
 For a quick local preview:
 
@@ -85,7 +85,7 @@ Create the Pages projects and configure the account/token outside this repositor
 | `main` | Production/release branch |
 | `perez` | Development branch |
 
-All application work is committed to `perez`. No CI workflows are included. Release merging is deferred until the implementation and audit gates have passed.
+Application work is developed on `perez`. A pinned GitHub Actions workflow runs `npm ci`, `npm audit --audit-level=high`, manifest checks, tests and all three production builds on `perez` and `main`, and on pull requests targeting `main`. Release approval still requires deployed cross-origin conformance and a live provider/browser check.
 
 ## Documentation
 
