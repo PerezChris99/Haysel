@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "haysel_haul",
+  "front_man": "haul_publisher",
+  "available": false,
+  "reason": "This static bundle does not host a public MCP facade. The browser agent network and site-owned actions remain available through the published web artifacts."
+}

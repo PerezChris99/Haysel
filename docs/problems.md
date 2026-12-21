@@ -1,0 +1,20 @@
+# Problems and fixes
+
+## Findings
+
+| ID | Severity | Finding / root cause | Fix or evidence | Status |
+|---|---|---|---|---|
+| P-001 | P0 at project start | Repository was initially empty; no application files or development branch existed. | Bootstrapped the root, created the development branch and committed the three-site application foundation. | Fixed in source |
+| P-002 | P0 for real transactions | Browser-local static sample state cannot provide globally shared inventory, durable reservations or an atomic multi-site commit. | Sample reservations are explicitly labelled browser-local; the live action model refuses stale versions, checks prices and uses requestId idempotency, but does not claim multi-user production guarantees. | Open production blocker |
+| P-003 | P1 | Cross-origin manifest reads, bridge frames, CORS and owner-origin write confirmation require live HTTPS origins. | Published peer allowlists, CORS for public artifacts, CSP frame policies and distinct bridge action modules. | Open — deployed browser verification |
+| P-004 | P1 | A genuine LLM response cannot be verified without a visitor-owned provider profile/key. | BYOK is wired through the official browser runtime; no provider key is committed. | Open — live provider verification |
+| P-005 | P1 at first audit | Farm and Haul network definitions contained malformed JSON. | Corrected both files; source-level JSON checks and network/action consistency checks are included in the repository audit script. | Fixed in source |
+| P-006 | P1 | npm installation, automated tests, three production builds, Lighthouse and the official browser conformance checker have not been executed in an available build environment. | Added workspace build commands, node:test coverage, manifest checker and official conformance script. | Open — executable environment required |
+| P-007 | P1 at hosting audit | Static deep links to React Router routes and published network URLs need a host fallback to the SPA entry point. | Added `_redirects` with `/* /index.html 200` to all three public roots and made the manifest checker require it. | Fixed in source |
+| P-008 | P1 at runtime audit | Reusing bridge-availability action definitions for the local site agent hides those actions from the owner-local catalog. | Separate `registerActions` and `registerBridgeActions` exports share the same business functions; bridge modules use only the explicitly shared catalog. | Fixed in source |
+| P-009 | P1 at runtime audit | `X-Frame-Options: DENY` on Farm/Haul would block Market from loading the official remote read bridge. | Farm/Haul omit that legacy header and restrict `frame-ancestors` to the exact Market origin. Market retains DENY because it shares no peer actions. | Fixed in source |
+| P-010 | P1 | A local build/deploy environment and three Cloudflare Pages projects are not connected to this execution session. | Added a guarded deployment script; it requires existing Pages projects and credentials provided through environment variables. | Open — environment/hosting setup |
+
+## Re-audit rule
+
+Do not close a finding because code exists. Record the exact command and evidence after running it. P0/P1 findings that need a deployed origin remain open until their deployment gate is completed.

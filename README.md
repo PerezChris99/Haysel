@@ -1,3 +1,102 @@
 # Haysel
 
-Repository bootstrap. All product development takes place on the `perez` branch; `main` is reserved for the final release merge.
+**The harvest has a season. A deal has a handsel.**
+
+Haysel is an open agentic harvest market built for the Cognizant Open Agentic Web Hackathon. Three separately published websites — Market, Farm and Haul — publish their own agent networks. A buyer asks for a harvest shipment; the Market agent discovers farm lots and transport offers through peer links, compares grounded facts and presents a deal for explicit approval.
+
+- No central marketplace database or platform commission.
+- No provider API key is embedded in the public website.
+- Visitors can use their own supported inference key for the live conversational path.
+- A guided demo makes the core workflow explorable without a key.
+- Every site owns its data and its actions.
+
+## The three sites
+
+| Site | Purpose | Public agent actions |
+|---|---|---|
+| [Haysel Market](https://haysel-market.pages.dev) | Buyer request, peer discovery and deal review | `get_market_state`, `create_request`, `confirm_deal` |
+| [Haysel Farm](https://haysel-farm.pages.dev) | Farm lot listings and lot reservation | `list_lots`, `reserve_lot` |
+| [Haysel Haul](https://haysel-haul.pages.dev) | Route quotes and truck reservation | `quote_truck`, `reserve_truck` |
+
+The URLs above are intended Cloudflare Pages project addresses. A hosted deployment is not claimed until all three are deployed and independently checked.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Buyer] --> M[Haysel Market]
+  M -->|consented peer network call| F[Haysel Farm]
+  M -->|consented peer network call| H[Haysel Haul]
+  F --> LF[(Farm-owned inventory)]
+  H --> TH[(Haul-owned fleet)]
+  F --> M
+  H --> M
+  M --> DC[Grounded deal card]
+  DC --> C[Visitor reviews and confirms]
+  C --> F
+  C --> H
+```
+
+Peer networks execute in the visitor's browser through the official nsDeploy runtime. Site-owned action bridges execute business operations on the owning origin. A remote write is confirmed at its owning site; Haysel does not bypass that trust boundary. There is no atomic distributed transaction across three independent static origins. An interrupted write is reported as an unknown outcome and is never automatically retried.
+
+## Demo data and production boundary
+
+The committed sample lots and trucks are demonstration fixtures. When served as static files, browser-local reservations are not a globally authoritative inventory ledger and do not protect against two different visitors reserving the same asset. A production operator must connect the site-owned actions to an authoritative inventory/reservation service with durable idempotency, concurrency control and a reconciliation strategy. This boundary is deliberately visible in the product rather than hidden behind a success message.
+
+## Development
+
+Requires Node.js 22 or newer.
+
+```bash
+npm install
+npm run check:manifests
+npm run test
+npm run build
+```
+
+The build downloads the official nsDeploy browser runtime from a pinned upstream commit into each site's `public/runtime/` folder. The vendor script verifies each Git blob SHA-1 before writing; the runtime files are not patched. A network connection is required on first build. The three sites are independent Vite builds and produce `sites/<site>/dist/`.
+
+For a quick local preview:
+
+```bash
+npm run build:market
+npm --prefix sites/market run preview -- --host 0.0.0.0
+```
+
+
+## Cloudflare Pages preview deployment
+
+After the local checks pass and the three Cloudflare Pages projects have been created, publish preview builds from the development branch:
+
+```bash
+export CLOUDFLARE_API_TOKEN="..."
+export CLOUDFLARE_ACCOUNT_ID="..."
+npm run deploy:pages
+```
+
+The guarded deploy script rebuilds all three workspaces and publishes the `perez` branch to the existing projects `haysel-market`, `haysel-farm` and `haysel-haul`. Nothing is uploaded when the script is run without `--deploy`. Set `CLOUDFLARE_PAGES_BRANCH` to choose a different branch. Do not put credentials in repository files.
+
+Create the Pages projects and configure the account/token outside this repository first. The script does not create hosting projects, domains or DNS records.
+
+## Repository workflow
+
+| Branch | Purpose |
+|---|---|
+| `main` | Production/release branch |
+| `perez` | Development branch |
+
+All application work is committed to `perez`. No CI workflows are included. Release merging is deferred until the implementation and audit gates have passed.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Peer consent and trust boundaries](docs/peer-consent.md)
+- [Conformance procedure](docs/conformance.md)
+- [Decisions](docs/decisions.md)
+- [Problems and fixes](docs/problems.md)
+- [Backlog](docs/backlog.md)
+- [Demo script](docs/demo-script.md)
+
+## License
+
+MIT. See [LICENSE](LICENSE).

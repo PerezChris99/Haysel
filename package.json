@@ -1,0 +1,31 @@
+{
+  "name": "haysel",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Three-site open agentic harvest marketplace for the Cognizant Open Agentic Web Hackathon.",
+  "type": "module",
+  "workspaces": [
+    "sites/market",
+    "sites/farm",
+    "sites/haul"
+  ],
+  "scripts": {
+    "vendor:runtime": "node scripts/vendor-runtime.mjs",
+    "test": "node --test",
+    "test:actions": "node --test tests/*.test.mjs",
+    "check:manifests": "node scripts/check-manifests.mjs",
+    "build:market": "npm --workspace haysel-market run build",
+    "build:farm": "npm --workspace haysel-farm run build",
+    "build:haul": "npm --workspace haysel-haul run build",
+    "build": "npm run check:manifests && npm run test && npm run build:market && npm run build:farm && npm run build:haul",
+    "preview:market": "npm --workspace haysel-market run preview",
+    "preview:farm": "npm --workspace haysel-farm run preview",
+    "preview:haul": "npm --workspace haysel-haul run preview",
+    "check:conformance": "bash scripts/check-conformance.sh",
+    "deploy:pages": "bash scripts/deploy.sh --deploy"
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
+  }
+}

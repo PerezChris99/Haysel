@@ -1,0 +1,107 @@
+import {readFile,access,readdir} from "node:fs/promises";
+import {resolve,dirname} from "node:path";
+import {fileURLToPath} from "node:url";
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const sites=["market","farm","haul"];
+const errors=[];
+async function read(path){return readFile(resolve(root,path),"utf8");}
+async function exists(path){try{await access(resolve(root,path));return true;}catch{return false;}}
+function check(ok,message){if(!ok)errors.push(message);}
+function json(raw,path){try{return JSON.parse(raw);}catch(error){errors.push(`${path}: invalid JSON: ${error.message}`);return null;}}
+for(const site of sites){
+  const pub=`sites/${site}/public`;
+  const manifest=json(await read(`${pub}/agent-manifest.json`),`${pub}/agent-manifest.json`);
+  if(!manifest)continue;
+  check(manifest.spec_version==="0.2",`${site}: expected the judging-period MVP 0.2 manifest baseline`);
+  check(Array.isArray(manifest.networks)&&manifest.networks.length===1,`${site}: expected exactly one published network`);
+  const entry=manifest.networks?.[0];if(!entry)continue;
+  const name=entry.name;
+  check(entry.hocon===`./${name}.network.json`,`${site}: manifest network file path does not match ${name}`);
+  const network=json(await read(`${pub}/${name}.network.json`),`${pub}/${name}.network.json`);
+  const links=json(await read(`${pub}/links.json`),`${pub}/links.json`);
+  const discovery=json(await read(`${pub}/.well-known/nsdeploy.json`),`${pub}/.well-known/nsdeploy.json`);
+  const agentDiscovery=json(await read(`${pub}/.well-known/nsdeploy-agent.json`),`${pub}/.well-known/nsdeploy-agent.json`);
+  const bridge=json(await read(`${pub}/bridge/agent-manifest.json`),`${pub}/bridge/agent-manifest.json`);
+  const actions=manifest.actions||{};
+  check(actions.version===1,`${site}: action protocol version must be 1`);
+  check(actions.module==="./site-actions.js",`${site}: actions.module must be ./site-actions.js`);
+  check(actions.bridge==="./bridge/action-bridge.html",`${site}: actions.bridge must point to the owner-origin bridge`);
+  for(const path of ["site-actions.js","bridge/action-bridge.html",".nojekyll","_headers","_redirects","404.html"]){
+    check(await exists(`${pub}/${path}`),`${site}: missing public file ${path}`);
+  }
+  const actionSource=await read(`${pub}/site-actions.js`);
+  if(site!=="market")check(actionSource.includes("registerBridgeActions"),`${site}: owner action module must expose separate bridge registration`);
+  const bridgeHtml=await read(`${pub}/bridge/action-bridge.html`);
+  check(bridgeHtml.includes("../runtime/action-bridge.js"),`${site}: bridge HTML must load the official runtime action-bridge.js`);
+  check(bridge?.networks?.some(n=>n.name===name),`${site}: bridge manifest must identify ${name}`);
+  if(site!=="market"){
+    check(bridge?.actions?.version===1,`${site}: remote action bridge version must be 1`);
+    check(bridge?.actions?.module==="./bridge-actions.js",`${site}: remote bridge must load ./bridge-actions.js`);
+    check(await exists(`${pub}/bridge/bridge-actions.js`),`${site}: bridge-actions.js is missing`);
+    const bridgeSource=await read(`${pub}/bridge/bridge-actions.js`);
+    check(bridgeSource.includes("registerBridgeActions")&&bridgeSource.includes("as registerActions"),`${site}: bridge module must export the separate registerBridgeActions catalog as registerActions`);
+  }else{
+    check(!bridge?.actions,`market: buyer-specific write actions must not be shared with peer visitors`);
+  }
+  const names=actions.agentTools||[];
+  check(Array.isArray(names)&&names.length>0,`${site}: manifest actions.agentTools is empty`);
+  for(const actionName of names){
+    check(actionSource.includes(`name:"${actionName}"`),`${site}: site-actions.js does not register ${actionName}`);
+    check(network?.tools?.some(agent=>(agent.tools||[]).includes(`website_${actionName}`)),`${site}: network does not expose website_${actionName}`);
+  }
+  check(manifest.peer_policy?.mode==="closed",`${site}: peer policy must be closed`);
+  check(Array.isArray(manifest.allowed_peers),`${site}: allowed_peers must be an array`);
+  check(discovery?.protocol==="nsdeploy-link/v1",`${site}: discovery protocol is not nsdeploy-link/v1`);
+  check(manifest.agent_mcp?.protocol==="nsdeploy-agent-mcp/v1",`${site}: agent_mcp protocol is missing or invalid`);
+  check(manifest.agent_mcp?.available===false,`${site}: static MCP facade must be declared unavailable`);
+  check(agentDiscovery?.network===name&&agentDiscovery?.front_man===entry.front_man,`${site}: .well-known/nsdeploy-agent.json does not mirror agent identity`);
+  check(discovery?.site===name,`${site}: discovery site does not match network name`);
+  check(discovery?.exports?.some(x=>x.network===name&&x.front_man===entry.front_man),`${site}: discovery export does not match manifest`);
+  check(Array.isArray(discovery?.imports),`${site}: discovery imports must be an array`);
+  check(links?.version===1&&links.networks&&typeof links.networks==="object",`${site}: links.json shape is invalid`);
+  const redirects=await read(`${pub}/_redirects`);
+  check(redirects.split("\\n").some(line=>line.trim()==="/* /index.html 200"),`${site}: static SPA fallback to index.html is missing`);
+  const headers=await read(`${pub}/_headers`);
+  for(const header of ["X-Content-Type-Options","Referrer-Policy","Strict-Transport-Security","Content-Security-Policy","Permissions-Policy","Access-Control-Allow-Origin"]){
+    check(headers.includes(header),`${site}: missing required header ${header}`);
+  }
+  check(headers.includes("frame-ancestors"),`${site}: CSP must declare frame-ancestors`);
+  if(site==="market")check(headers.includes("X-Frame-Options: DENY"),"market: X-Frame-Options must remain DENY because no peer action bridge is shared");
+  else check(!headers.includes("X-Frame-Options: DENY"),`${site}: X-Frame-Options DENY blocks the Market action bridge; rely on the exact CSP frame-ancestors allowlist`);
+  const callerOrigin="https://haysel-market.pages.dev";
+  if(site!=="market")check(headers.includes(callerOrigin)&&headers.includes("frame-ancestors"),`${site}: CSP does not permit the Market action-bridge caller`);
+  for(let i=1;i<=4;i++)check(await exists(`${pub}/images/${site}-${i}.svg`),`${site}: missing local image ${site}-${i}.svg`);
+}
+const market=json(await read("sites/market/public/agent-manifest.json"),"market manifest");
+const buyer=json(await read("sites/market/public/haysel_market.network.json"),"market network");
+const links=json(await read("sites/market/public/links.json"),"market links");
+const marketHeaders=await read("sites/market/public/_headers");
+const peers=[
+  {origin:"https://haysel-farm.pages.dev",network:"haysel_farm",label:"Haysel Farm"},
+  {origin:"https://haysel-haul.pages.dev",network:"haysel_haul",label:"Haysel Haul"}
+];
+for(const peer of peers){
+  const url=`${peer.origin}/${peer.network}`;
+  check(market.allowed_peers.includes(peer.origin),`market: peer origin ${peer.origin} is not allowlisted`);
+  check(buyer.link_labels?.[url]===peer.label,`market: peer consent label missing for ${url}`);
+  check(buyer.tools?.some(agent=>(agent.tools||[]).includes(url)),`market: buyer agent does not call ${url}`);
+  check(Object.values(links.networks?.haysel_market||{}).includes(url),`market: links.json does not bind ${url}`);
+  check(marketHeaders.includes(peer.origin),`market: CSP does not allow peer bridge origin ${peer.origin}`);
+  check(marketHeaders.includes("frame-src")&&marketHeaders.includes(peer.origin),`market: CSP frame-src does not allow peer bridge origin ${peer.origin}`);
+}
+const rootPackage=json(await read("package.json"),"package.json");
+check(rootPackage?.workspaces?.length===3,"root package must declare three site workspaces");
+for(const site of sites)check(await exists(`sites/${site}/index.html`),`${site}: Vite entry index.html missing`);
+const walk=async dir=>{for(const item of await readdir(resolve(root,dir),{withFileTypes:true})){const path=`${dir}/${item.name}`;if(item.isDirectory())await walk(path);else if(/\.(ts|tsx)$/.test(item.name))errors.push(`TypeScript is excluded by the project contract: ${path}`);}};
+await walk("sites");
+const workflowPath=".github/workflows/verify.yml";
+check(await exists(workflowPath),"GitHub Actions verification workflow is missing");
+if(await exists(workflowPath)){
+  const workflow=await read(workflowPath);
+  for(const required of ["npm install","npm run check:manifests","npm test","npm run build","branches: [perez, main]"]){
+    check(workflow.includes(required),`GitHub Actions verification workflow must include: ${required}`);
+  }
+}
+if(errors.length){console.error(`Haysel static checks found ${errors.length} issue(s):`);for(const error of errors)console.error(`- ${error}`);process.exitCode=1;}
+else console.log("Haysel manifest, action bridge, peer and static-publication checks passed.");

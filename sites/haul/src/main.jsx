@@ -1,0 +1,1 @@
+import React from"react";import{createRoot}from"react-dom/client";import"@shared/styles/globals.css";import"@shared/i18n.js";import App from"./App.jsx";createRoot(document.getElementById("root")).render(<React.StrictMode><App/></React.StrictMode>);
