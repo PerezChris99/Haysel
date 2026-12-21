@@ -1,0 +1,37 @@
+const MARKET_ORIGIN="https://haysel-market.pages.dev";
+const STORAGE_KEY="haysel.haul.action-state.v1";
+const DEMO_TRUCKS=[
+{id:"TRK-MAS-010",capacityTonnes:3,origin:"Masindi",destination:"Kampala",pricePerTrip:900000,availableDate:"2027-01-10",status:"available"},
+{id:"TRK-KYA-014",capacityTonnes:5,origin:"Kiryandongo",destination:"Kampala",pricePerTrip:1300000,availableDate:"2027-01-11",status:"available"}
+];
+const copy=value=>JSON.parse(JSON.stringify(value));
+function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.trucks)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version))return parsed;}catch{}return{version:0,trucks:copy(DEMO_TRUCKS),receipts:[],idempotency:{}}}
+function saveStore(s){localStorage.setItem(STORAGE_KEY,JSON.stringify(s))}
+function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200}
+function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])))}
+async function withLock(fn){if(navigator.locks?.request)return navigator.locks.request("haysel-haul-fleet-v1",{mode:"exclusive"},fn);return fn()}
+export const HaulOperations={
+ quoteTruck({origin="",destination="",minCapacity=0,availableBy=""}={}){const s=readStore();const trucks=s.trucks.filter(t=>t.status==="available"&&(!origin||t.origin.toLowerCase()===origin.toLowerCase())&&(!destination||t.destination.toLowerCase()===destination.toLowerCase())&&t.capacityTonnes>=minCapacity&&(!availableBy||t.availableDate<=availableBy));return{ok:true,publisher:"Haysel Haul",catalogueKind:"browser-local-demo",version:s.version,quotes:copy(trucks)}},
+ async reserveTruck(args,{requestId,callerOrigin}={}){
+  if(callerOrigin&&callerOrigin!==MARKET_ORIGIN)return{ok:false,code:"CALLER_NOT_ALLOWED",reason:"This haulage action is not available to the calling origin."};
+  if(!validRequestId(requestId))return{ok:false,code:"REQUEST_ID_REQUIRED",reason:"A stable action request ID is required."};
+  if(typeof args.truckId!=="string"||typeof args.buyerRef!=="string"||!Number.isInteger(args.expectedVersion)||!Number.isFinite(args.expectedPricePerTrip))return{ok:false,code:"INVALID_INPUT",reason:"The reservation input is incomplete."};
+  if(args.buyerRef.length<3||args.buyerRef.length>80||/[@+()]/.test(args.buyerRef))return{ok:false,code:"INVALID_BUYER_REFERENCE",reason:"Use a short non-personal buyer reference; do not send contact details."};
+  return withLock(async()=>{
+   const s=readStore();const fingerprint=argsKey(args);const previous=s.idempotency[requestId];
+   if(previous){if(previous.fingerprint!==fingerprint)return{ok:false,code:"REQUEST_ID_REUSE_MISMATCH",reason:"This request ID was already used with different truck details."};return copy(previous.result);}
+   if(args.expectedVersion!==s.version)return{ok:false,code:"STALE_FLEET",reason:"The fleet catalogue changed after it was read. Read the current quote before proposing another reservation.",version:s.version};
+   const truck=s.trucks.find(t=>t.id===args.truckId);
+   if(!truck)return{ok:false,code:"TRUCK_NOT_FOUND",reason:"That truck does not exist in the fleet catalogue."};
+   if(truck.status!=="available")return{ok:false,code:"TRUCK_UNAVAILABLE",reason:"That truck is no longer available."};
+   if(truck.pricePerTrip!==args.expectedPricePerTrip)return{ok:false,code:"PRICE_CHANGED",reason:"The trip quote changed. Read the current fleet and ask the visitor to review the updated total."};
+   truck.status="reserved";truck.reservedFor=args.buyerRef;s.version+=1;
+   const result={ok:true,reservation:{receiptId:`HAUL-${crypto.randomUUID()}`,truckId:truck.id,buyerRef:args.buyerRef,capacityTonnes:truck.capacityTonnes,pricePerTrip:truck.pricePerTrip,origin:truck.origin,destination:truck.destination,status:"reserved_on_this_browser_origin",reservedAt:new Date().toISOString()},version:s.version,scope:"browser-local-demo"};
+   s.receipts.unshift(result.reservation);s.idempotency[requestId]={fingerprint,result};saveStore(s);return copy(result);
+  });
+ }
+};
+export function registerActions(actions){
+ actions.register({name:"quote_truck",description:"Read available trucks for an exact origin, destination, requested capacity and latest delivery date. Returns trip prices, capacities, dates and fleet version. Call it before discussing a quote and again before reservation. This is browser-local demonstration fleet data, not a live dispatch system.",effect:"read",availability:"bridge",callerOrigins:[MARKET_ORIGIN],inputSchema:{type:"object",additionalProperties:false,properties:{origin:{type:"string",maxLength:80},destination:{type:"string",maxLength:80},minCapacity:{type:"number",minimum:0,maximum:1000},availableBy:{type:"string",format:"date"}}},execute:args=>HaulOperations.quoteTruck(args)});
+ actions.register({name:"reserve_truck",description:"Request a truck reservation after the visitor has reviewed and confirmed the exact vehicle, capacity, origin, destination and trip price. Read quote_truck in the same turn first and pass its current version and price. The owner-origin runtime shows its confirmation dialog. Returns a haulage receipt; an unknown outcome must not be retried. The sample implementation stores browser-local demo state only.",effect:"irreversible",availability:"bridge",callerOrigins:[MARKET_ORIGIN],inputSchema:{type:"object",additionalProperties:false,required:["truckId","buyerRef","expectedVersion","expectedPricePerTrip"],properties:{truckId:{type:"string",minLength:1,maxLength:60},buyerRef:{type:"string",minLength:3,maxLength:80},expectedVersion:{type:"integer",minimum:0},expectedPricePerTrip:{type:"number",minimum:1}}},execute:(args,context)=>HaulOperations.reserveTruck(args,context)});
+}
