@@ -1,1 +1,0 @@
-export const formatUGX=n=>new Intl.NumberFormat("en-UG",{style:"currency",currency:"UGX",maximumFractionDigits:0}).format(n);export const formatQuantity=n=>`${new Intl.NumberFormat("en-UG",{maximumFractionDigits:2}).format(n)} tonnes`;export const safeText=(v,max=160)=>typeof v==="string"?v.trim().slice(0,max):"";

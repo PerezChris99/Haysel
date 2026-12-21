@@ -1,1 +1,0 @@
-import React from "react";export function Button({children,variant="primary",type="button",...props}){return <button type={type} className={`btn ${variant==="secondary"?"secondary":variant==="ghost"?"ghost":""}`} {...props}>{children}</button>}
