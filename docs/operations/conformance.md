@@ -41,7 +41,7 @@ The Stage 1 checker may exercise mutating actions with generated arguments. Curr
 
 ## Evidence status
 
-A source-level manifest check and a successful hosting build are **not** a Stage 1 PASS. The three Cloudflare production deployments completed successfully for release `d778818`, but the official hosted Stage 1 result remains unverified until this checker has been run against all three canonical sites. Record each site's full output and resolve every FAIL, DOWN, and material REVIEW before submission. Keep reports and browser evidence out of the public repository if they contain operational details.
+A source-level manifest check and a successful hosting build are **not** a Stage 1 PASS. All three Cloudflare production build checks completed successfully for commit `10222fd35c75f47a4ada476bf3689437c10729f0` on 21 December 2026. The official hosted Stage 1 result remains unverified until this checker has been run against all three canonical sites. Record each site's full output and resolve every FAIL, DOWN, and material REVIEW before submission. Keep reports and browser evidence out of the public repository if they contain operational details.
 
 The user-facing live agent must also be tested with a visitor-selected provider profile and actual browser requests. Confirm:
 - the model responds and calls the correct internal website action;
