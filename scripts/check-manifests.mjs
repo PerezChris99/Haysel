@@ -95,6 +95,13 @@ check(rootPackage?.workspaces?.length===3,"root package must declare three site 
 for(const site of sites)check(await exists(`sites/${site}/index.html`),`${site}: Vite entry index.html missing`);
 const walk=async dir=>{for(const item of await readdir(resolve(root,dir),{withFileTypes:true})){const path=`${dir}/${item.name}`;if(item.isDirectory())await walk(path);else if(/\.(ts|tsx)$/.test(item.name))errors.push(`TypeScript is excluded by the project contract: ${path}`);}};
 await walk("sites");
-check(!(await exists(".github/workflows")),"CI workflows are excluded by the project contract");
+const workflowPath=".github/workflows/verify.yml";
+check(await exists(workflowPath),"GitHub Actions verification workflow is missing");
+if(await exists(workflowPath)){
+  const workflow=await read(workflowPath);
+  for(const required of ["npm install","npm run check:manifests","npm test","npm run build","branches: [perez, main]"]){
+    check(workflow.includes(required),`GitHub Actions verification workflow must include: ${required}`);
+  }
+}
 if(errors.length){console.error(`Haysel static checks found ${errors.length} issue(s):`);for(const error of errors)console.error(`- ${error}`);process.exitCode=1;}
 else console.log("Haysel manifest, action bridge, peer and static-publication checks passed.");
