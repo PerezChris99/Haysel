@@ -17,10 +17,10 @@ test("market deal record requires both owner-origin receipts",()=>{
  const args={requestRef:request.request.requestRef,expectedVersion:request.version,lotId:"LOT-MAS-001",truckId:"TRK-MAS-010",quantityTonnes:2,pricePerTonne:1200000,transportCost:900000,total:3300000};
  const result=MarketOperations.confirmDeal(args,{requestId:"market-confirm-1"});assert.equal(result.code,"MISSING_PEER_RECEIPTS");
 });
-test("market confirmation validates arithmetic and stores only a receipt-backed record idempotently",()=>{
+test("market confirmation validates arithmetic and stores a receipt-backed record idempotently",()=>{
  resetStorage();const request=MarketOperations.createRequest(requestArgs,{requestId:"market-create-3"});
  const args={requestRef:request.request.requestRef,expectedVersion:request.version,lotId:"LOT-MAS-001",truckId:"TRK-MAS-010",farmReceiptId:"FARM-00000000-0000-4000-8000-000000000000",haulReceiptId:"HAUL-00000000-0000-4000-8000-000000000000",quantityTonnes:2,pricePerTonne:1200000,transportCost:900000,total:3300000};
+ const badTotal=MarketOperations.confirmDeal({...args,total:1},{requestId:"market-confirm-bad"});assert.equal(badTotal.code,"TOTAL_MISMATCH");
  const first=MarketOperations.confirmDeal(args,{requestId:"market-confirm-2"}),replay=MarketOperations.confirmDeal(args,{requestId:"market-confirm-2"});
  assert.equal(first.ok,true);assert.equal(first.deal.status,"peer_receipts_reported");assert.deepEqual(replay,first);
- const badTotal=MarketOperations.confirmDeal({...args,total:1},{requestId:"market-confirm-3"});assert.equal(badTotal.code,"TOTAL_MISMATCH");
 });
