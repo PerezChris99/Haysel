@@ -19,3 +19,5 @@ test("Farm registers local actions locally and shares only Market-allowlisted br
  assert.ok(remote.every(x=>x.availability==="bridge"));
  assert.ok(remote.every(x=>x.callerOrigins?.length===1&&x.callerOrigins[0]===MARKET));
 });
+
+test("farm rejects quantities with more precision than the inventory ledger supports",async()=>{resetStorage();const lot=FarmOperations.listLots().lots[0];const result=await FarmOperations.reserveLot({lotId:lot.id,buyerRef:"REQ-TEST-110",quantityTonnes:0.333333,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne},{requestId:"farm-precision",callerOrigin:MARKET});assert.equal(result.code,"INVALID_QUANTITY");});

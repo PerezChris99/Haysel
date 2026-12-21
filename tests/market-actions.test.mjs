@@ -24,3 +24,5 @@ test("market confirmation validates arithmetic and stores a receipt-backed recor
  const first=MarketOperations.confirmDeal(args,{requestId:"market-confirm-2"}),replay=MarketOperations.confirmDeal(args,{requestId:"market-confirm-2"});
  assert.equal(first.ok,true);assert.equal(first.deal.status,"peer_receipts_reported");assert.deepEqual(replay,first);
 });
+
+test("market rejects non-integer UGX unit prices and unsafe totals",()=>{resetStorage();const request=MarketOperations.createRequest(requestArgs,{requestId:"market-create-price"});const base={requestRef:request.request.requestRef,expectedVersion:request.version,lotId:"LOT-MAS-001",truckId:"TRK-MAS-010",farmReceiptId:"FARM-00000000-0000-4000-8000-000000000000",haulReceiptId:"HAUL-00000000-0000-4000-8000-000000000000",quantityTonnes:2,pricePerTonne:1200000.5,transportCost:900000,total:3300001};const result=MarketOperations.confirmDeal(base,{requestId:"market-price-decimal"});assert.equal(result.code,"INVALID_PRICING");});

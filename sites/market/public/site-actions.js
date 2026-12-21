@@ -29,7 +29,7 @@ const confirmDeal=(args,{requestId}={})=>{
  if(!/^FARM-[0-9a-f-]{20,}$/i.test(args.farmReceiptId)||!/^HAUL-[0-9a-f-]{20,}$/i.test(args.haulReceiptId))return refuse("MISSING_PEER_RECEIPTS","Both owner-origin Farm and Haul reservation receipts are required.");
  if(typeof args.lotId!=="string"||typeof args.truckId!=="string"||!Number.isFinite(args.quantityTonnes)||!Number.isFinite(args.pricePerTonne)||!Number.isFinite(args.transportCost)||!Number.isFinite(args.total))return refuse("INVALID_DEAL","The deal summary is incomplete.");
  if(Math.abs(args.quantityTonnes-s.request.quantity)>1e-9)return refuse("REQUEST_QUANTITY_MISMATCH","The proposed deal quantity does not match the buyer's request.");
- if(args.quantityTonnes<=0||args.pricePerTonne<=0||args.transportCost<0||!Number.isInteger(args.transportCost)||!Number.isInteger(args.total))return refuse("INVALID_PRICING","The quantity, price or transport cost is invalid.");
+ if(args.quantityTonnes<=0||!Number.isSafeInteger(args.pricePerTonne)||args.pricePerTonne<=0||!Number.isSafeInteger(args.transportCost)||args.transportCost<0||!Number.isSafeInteger(args.total)||args.total<=0)return refuse("INVALID_PRICING","The quantity, unit price, transport cost or total is invalid.");
  const produceCost=Math.round(args.quantityTonnes*args.pricePerTonne);
  const expectedTotal=produceCost+args.transportCost;
  if(args.total!==expectedTotal)return refuse("TOTAL_MISMATCH",`The submitted total does not match the line items. Expected UGX ${expectedTotal.toLocaleString("en-UG")}.`);

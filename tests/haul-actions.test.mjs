@@ -18,3 +18,5 @@ test("Haul registers local actions locally and shares only Market-allowlisted br
  assert.ok(remote.every(x=>x.availability==="bridge"));
  assert.ok(remote.every(x=>x.callerOrigins?.length===1&&x.callerOrigins[0]===MARKET));
 });
+
+test("haul rejects quantities with more precision than the fleet ledger supports",async()=>{resetStorage();const truck=HaulOperations.quoteTruck().quotes[0];const result=await HaulOperations.reserveTruck({truckId:truck.id,buyerRef:"REQ-TEST-210",quantityTonnes:0.333333,expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip},{requestId:"haul-precision",callerOrigin:MARKET});assert.equal(result.code,"INVALID_QUANTITY");});
