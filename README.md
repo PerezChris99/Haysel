@@ -68,7 +68,7 @@ npm run build
 
 GitHub Actions workflows were intentionally removed on 21 December 2026 because the account's Actions quota was exhausted. New commits therefore do not receive GitHub-hosted CI checks. Release candidates must pass the documented manual verification gates; historical green workflow runs are not evidence for new commits. See [CI and manual verification policy](docs/ci-policy.md).
 
-The root build verifies the manifest, builds all three apps, checks output directories, confirms the 38 pinned runtime files in each site and enforces gzip budgets. The runtime vendor script verifies upstream Git blob hashes before writing the official nsDeploy files.
+The root build runs manifest and agent-site preflights, the full Node test suite, all three production builds and output integrity checks. It confirms the 38 pinned runtime files in each site and enforces gzip budgets. The runtime vendor script verifies upstream Git blob hashes before writing the official nsDeploy files.
 
 ## Cloudflare Pages deployment
 
