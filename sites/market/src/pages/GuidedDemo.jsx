@@ -50,7 +50,7 @@ export default function GuidedDemo(){
     <div className="grid-2"><div className="form-field"><label htmlFor="quantity">Quantity (tonnes)</label><input id="quantity" name="quantity" type="number" min="0.1" max="100" step="0.001" value={form.quantity} onChange={set}/></div><div className="form-field"><label htmlFor="destination">Destination</label><input id="destination" name="destination" value={form.destination} maxLength="80" onChange={set}/></div></div>
     <div className="form-field"><label htmlFor="deadline">Deliver by</label><input id="deadline" name="deadline" type="date" value={form.deadline} onChange={set}/></div>
     <Button type="submit" disabled={!ready||status==="loading"}>{status==="loading"?"Reading catalogues…":"Run the Haysel deal →"}</Button>
-    <p className="muted" style={{fontSize:".78rem",marginBottom:0}}>No inference request is made. Peer reads are attempted first; if they are not yet deployed, a local, clearly labelled sample snapshot keeps the guided walkthrough available.</p>
+    <p className="muted" style={{fontSize:".78rem",marginBottom:0}}>No inference request is made. This Uganda example uses fictional sample offers in UGX; peer reads are attempted first, then a clearly labelled local snapshot if the peers are unavailable.</p>
    </form>
   </div>
   <div style={{display:"grid",gap:16}}>
