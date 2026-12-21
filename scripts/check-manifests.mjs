@@ -51,6 +51,9 @@ for(const site of sites){
     check(network?.tools?.some(agent=>(agent.tools||[]).includes(`website_${actionName}`)),`${site}: network does not expose website_${actionName}`);
   }
   check(manifest.peer_policy?.mode==="closed",`${site}: peer policy must be closed`);
+  check(manifest.llm_router?.base_url==="https://api.openai.com/v1",`${site}: default inference router must be browser-callable OpenAI-compatible API`);
+  check(manifest.llm_router?.byok_router==="https://api.openai.com/v1",`${site}: BYOK router default must match the browser-callable OpenAI endpoint`);
+  check(network?.llm_config?.model_name==="gpt-4.1-mini",`${site}: network model must match the published default router profile`);
   check(Array.isArray(manifest.allowed_peers),`${site}: allowed_peers must be an array`);
   check(discovery?.protocol==="nsdeploy-link/v1",`${site}: discovery protocol is not nsdeploy-link/v1`);
   check(manifest.agent_mcp?.protocol==="nsdeploy-agent-mcp/v1",`${site}: agent_mcp protocol is missing or invalid`);
@@ -67,6 +70,8 @@ for(const site of sites){
     check(headers.includes(header),`${site}: missing required header ${header}`);
   }
   check(headers.includes("frame-ancestors"),`${site}: CSP must declare frame-ancestors`);
+  check(headers.includes("https://api.openai.com"),`${site}: CSP must allow the configured browser inference router`);
+  check(!headers.includes("https://api.otari.ai"),`${site}: hosted Otari must not be configured as a browser router`);
   if(site==="market")check(headers.includes("X-Frame-Options: DENY"),"market: X-Frame-Options must remain DENY because no peer action bridge is shared");
   else check(!headers.includes("X-Frame-Options: DENY"),`${site}: X-Frame-Options DENY blocks the Market action bridge; rely on the exact CSP frame-ancestors allowlist`);
   const callerOrigin="https://haysel-market.pages.dev";
@@ -99,12 +104,6 @@ for(const site of sites)check(await exists(`sites/${site}/index.html`),`${site}:
 const walk=async dir=>{for(const item of await readdir(resolve(root,dir),{withFileTypes:true})){const path=`${dir}/${item.name}`;if(item.isDirectory())await walk(path);else if(/\.(ts|tsx)$/.test(item.name))errors.push(`TypeScript is excluded by the project contract: ${path}`);}};
 await walk("sites");
 const workflowPath=".github/workflows/verify.yml";
-check(await exists(workflowPath),"GitHub Actions verification workflow is missing");
-if(await exists(workflowPath)){
-  const workflow=await read(workflowPath);
-  for(const required of ["npm ci","npm audit --audit-level=high","npm run check:manifests","npm test","npm run build","branches: [perez, main]"]){
-    check(workflow.includes(required),`GitHub Actions verification workflow must include: ${required}`);
-  }
-}
+check(!(await exists(workflowPath)),"GitHub Actions workflow must remain removed under the documented quota policy");
 if(errors.length){console.error(`Haysel static checks found ${errors.length} issue(s):`);for(const error of errors)console.error(`- ${error}`);process.exitCode=1;}
 else console.log("Haysel manifest, action bridge, peer and static-publication checks passed.");
