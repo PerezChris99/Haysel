@@ -3,12 +3,14 @@ name: Haysel verification
 on:
   push:
     branches: [perez, main]
+    paths-ignore:
+      - package-lock.json
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: haysel-verify-${{ github.ref }}
@@ -31,13 +33,20 @@ jobs:
       - name: Generate npm lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
-      - name: Upload generated npm lockfile
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: haysel-package-lock
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 3
+      - name: Commit initial npm lockfile on development branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/perez'
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          if git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            echo "Workspace lockfile is already tracked."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: add npm workspace lockfile [skip ci]"
+          git push origin "HEAD:${BRANCH_NAME}"
 
       - name: Install workspace dependencies
         run: npm ci --no-audit --no-fund

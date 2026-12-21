@@ -28,3 +28,5 @@
 
 | D-018 | Commit the npm workspace lockfile and use `npm ci` in CI. | A reproducible dependency tree must not be regenerated from semver ranges on every validation run. The current workflow uploads the generated lockfile temporarily so it can be committed. |
 | D-019 | Pin GitHub Actions dependencies to full commit SHAs. | Avoids mutable tag references in the verification pipeline; the pinned releases support the current Node 24 runner. |
+
+| D-020 | Commit the first generated npm workspace lockfile from the `perez` verification workflow only when it is missing. | The workflow uses `contents: write` only to bootstrap the lockfile on the development branch; it checks whether the file is already tracked and pushes a single bot commit with `[skip ci]`. All subsequent builds use `npm ci` against the committed lock. The workflow ignores lockfile-only pushes to avoid loops. |
