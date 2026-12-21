@@ -1,29 +1,31 @@
 # Conformance
 
-## Required checks
+Haysel uses the Cognizant Open Agentic Web Stage 1 reference conformance checker. Each deployed origin must be independently checked. The script also repeats the Farm and Haul file checks with the Market origin so cross-origin publication headers are evaluated for the real peer caller.
 
-Each deployed origin must be checked independently with the official Stage 1 validator:
+## Before running
 
-```bash
-node conformance/check_site.mjs https://haysel-market.pages.dev/
-node conformance/check_site.mjs https://haysel-farm.pages.dev/
-node conformance/check_site.mjs https://haysel-haul.pages.dev/
-```
+- Node.js 22 or newer.
+- Chrome or Chromium for the browser/page check.
+- The three sites deployed over HTTPS.
+- The Market, Farm and Haul project URLs reachable from the machine running the checker.
 
-The validator requires Node.js 22+ and Chrome/Chromium. An Otari or other supported provider conformance key can optionally be supplied under the validator's documented `CONFORMANCE_*` environment variable to exercise a real model request.
+The checker can call site actions while exercising the browser. Haysel's current action state is browser-local demonstration data, but run the checker against a clean test browser/profile and never connect these actions to real stock or dispatch systems.
 
-The validator performs a page check and can execute site actions. Point it only at a test environment with sample data, never at a live inventory or production order service.
+## Commands
 
-## Local checks
+From the repository root:
 
 ```bash
 npm run check:manifests
-npm run test
+npm test
 npm run build
+npm run check:conformance
 ```
 
-These checks validate local source and static build outputs. They do not establish public CORS, HTTPS, origin reachability or remote browser behavior. Those claims require deployed checks from a different origin.
+The conformance script clones the official reference repository into `.cache/agentic-web` if it is not already present. Override `HAYSEL_MARKET_URL`, `HAYSEL_FARM_URL`, `HAYSEL_HAUL_URL` or `HAYSEL_MARKET_ORIGIN` when the deployed project URLs differ from the intended Pages names.
 
-## Evidence
+## Evidence status
 
-No conformance PASS is recorded until the official validator has been run against each deployed site. Attach the complete output and date to this file after hosting.
+No deployed conformance result is recorded yet. A source-level manifest check is not a conformance PASS. Paste the full validator output for all three sites here only after the deployed HTTPS pages have been checked. Record a separate P0/P1 finding for every FAIL and fix it before recording a PASS.
+
+The Market live path also needs a real browser test with the visitor's own provider setup. The guided demo is deliberately keyless and can fall back to a labelled local snapshot; that fallback does not prove peer-origin connectivity.
