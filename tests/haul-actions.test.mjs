@@ -20,3 +20,26 @@ test("Haul registers local actions locally and shares only Market-allowlisted br
 });
 
 test("haul rejects quantities with more precision than the fleet ledger supports",async()=>{resetStorage();const truck=HaulOperations.quoteTruck().quotes[0];const result=await HaulOperations.reserveTruck({truckId:truck.id,buyerRef:"REQ-TEST-210",quantityTonnes:0.333333,expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip},{requestId:"haul-precision",callerOrigin:MARKET});assert.equal(result.code,"INVALID_QUANTITY");});
+
+test("haul fails closed when the browser has no cross-context lock support",async()=>{
+ resetStorage();
+ const truck=HaulOperations.quoteTruck().quotes[0];
+ Object.defineProperty(globalThis,"navigator",{configurable:true,writable:true,value:{}});
+ const result=await HaulOperations.reserveTruck({truckId:truck.id,buyerRef:"REQ-TEST-220",quantityTonnes:1,expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip},{requestId:"haul-no-lock",callerOrigin:MARKET});
+ assert.equal(result.code,"LOCKING_UNAVAILABLE");
+ assert.equal(HaulOperations.quoteTruck().version,0);
+ assert.equal(HaulOperations.quoteTruck().quotes.length,2);
+});
+test("haul serializes two reservations that race on the same fleet version",async()=>{
+ resetStorage();
+ const truck=HaulOperations.quoteTruck().quotes[0];
+ const base={truckId:truck.id,quantityTonnes:1,expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip};
+ const results=await Promise.all([
+  HaulOperations.reserveTruck({...base,buyerRef:"REQ-TEST-221"},{requestId:"haul-race-a",callerOrigin:MARKET}),
+  HaulOperations.reserveTruck({...base,buyerRef:"REQ-TEST-222"},{requestId:"haul-race-b",callerOrigin:MARKET})
+ ]);
+ assert.equal(results.filter(x=>x.ok).length,1);
+ assert.equal(results.filter(x=>x.code==="STALE_FLEET").length,1);
+ assert.equal(HaulOperations.quoteTruck().version,1);
+ assert.equal(HaulOperations.quoteTruck().quotes.length,1);
+});

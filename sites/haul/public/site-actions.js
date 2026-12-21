@@ -10,7 +10,13 @@ function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KE
 function saveStore(s){localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
 function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200;}
 function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
-async function withLock(fn){const lock=globalThis.navigator?.locks?.request;if(typeof lock==="function")return globalThis.navigator.locks.request("haysel-haul-fleet-v1",{mode:"exclusive"},fn);return fn();}
+async function withLock(fn){
+ const locks=globalThis.navigator?.locks;
+ if(typeof locks?.request!=="function"){
+  return{ok:false,code:"LOCKING_UNAVAILABLE",reason:"This browser does not support the Web Locks API required to safely serialize sample reservations. No reservation was made."};
+ }
+ return locks.request("haysel-haul-fleet-v1",{mode:"exclusive"},fn);
+}
 export const HaulOperations={
  quoteTruck({origin="",destination="",minCapacity=0,availableBy=""}={}){const s=readStore();const trucks=s.trucks.filter(t=>t.status==="available"&&(!origin||t.origin.toLowerCase()===origin.toLowerCase())&&(!destination||t.destination.toLowerCase()===destination.toLowerCase())&&t.capacityTonnes>=minCapacity&&(!availableBy||t.availableDate<=availableBy));return{ok:true,publisher:"Haysel Haul",catalogueKind:"browser-local-demo",version:s.version,quotes:copy(trucks)};},
  async reserveTruck(args,{requestId,callerOrigin}={}){

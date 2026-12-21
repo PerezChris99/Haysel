@@ -11,7 +11,13 @@ function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KE
 function saveStore(state){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
 function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200;}
 function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
-async function withLock(fn){const lock=globalThis.navigator?.locks?.request;if(typeof lock==="function")return globalThis.navigator.locks.request("haysel-farm-inventory-v1",{mode:"exclusive"},fn);return fn();}
+async function withLock(fn){
+ const locks=globalThis.navigator?.locks;
+ if(typeof locks?.request!=="function"){
+  return{ok:false,code:"LOCKING_UNAVAILABLE",reason:"This browser does not support the Web Locks API required to safely serialize sample reservations. No reservation was made."};
+ }
+ return locks.request("haysel-farm-inventory-v1",{mode:"exclusive"},fn);
+}
 export const FarmOperations={
  listLots({crop="",minQuantity=0}={}){const s=readStore();const lots=s.lots.filter(l=>l.status==="available"&&(!crop||l.crop===crop.toLowerCase())&&l.quantityTonnes>=minQuantity);return{ok:true,publisher:"Haysel Farm",catalogueKind:"browser-local-demo",version:s.version,lots:copy(lots)};},
  async reserveLot(args,{requestId,callerOrigin}={}){

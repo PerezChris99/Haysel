@@ -5,4 +5,19 @@ export class MemoryStorage{
  removeItem(key){this.#data.delete(String(key));}
  clear(){this.#data.clear();}
 }
-export function resetStorage(){Object.defineProperty(globalThis,"localStorage",{configurable:true,writable:true,value:new MemoryStorage()});}
+function createTestLocks(){
+ const queues=new Map();
+ return{
+  request(name,_options,callback){
+   const previous=queues.get(name)||Promise.resolve();
+   const result=previous.then(()=>callback());
+   const tail=result.then(()=>undefined,()=>undefined);
+   queues.set(name,tail);
+   return result.finally(()=>{if(queues.get(name)===tail)queues.delete(name);});
+  }
+ };
+}
+export function resetStorage(){
+ Object.defineProperty(globalThis,"localStorage",{configurable:true,writable:true,value:new MemoryStorage()});
+ Object.defineProperty(globalThis,"navigator",{configurable:true,writable:true,value:{locks:createTestLocks()}});
+}
