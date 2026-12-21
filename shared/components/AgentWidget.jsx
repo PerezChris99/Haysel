@@ -49,7 +49,7 @@ export default function AgentWidget({mountId,title}){
         {state==="ready"?"Runtime ready":state==="error"?"Setup issue":"Loading runtime"}
       </span>
     </div>
-    <p className="agent-intro">Use your own supported inference provider key in browser settings. The key is not stored in this site's source.</p>
+    <p className="agent-intro">Provider profiles are saved in this browser's local storage. Your key is sent directly to the selected model provider, not to peer sites. Use a trusted device and remove saved profiles when finished.</p>
     {state==="loading"&&<p className="muted" role="status">Loading the browser agent…</p>}
     {state==="error"&&<div className="notice error" role="alert">{detail}. The public catalogue remains available above.</div>}
     <div ref={mountRef} id={mountId} className="agent-mount" aria-label={title}/>

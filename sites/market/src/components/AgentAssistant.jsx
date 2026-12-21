@@ -46,7 +46,7 @@ export default function AgentAssistant(){
         {state==="ready"?"Runtime ready":state==="error"?"Setup issue":"Loading runtime"}
       </span>
     </div>
-    <p className="agent-intro">The conversational path uses your own provider key. It stays in this browser and is not sent to peer sites.</p>
+    <p className="agent-intro">Provider profiles are saved in this browser's local storage. Your key is sent directly to your selected model provider, not to Farm or Haul. Use a trusted device and remove saved profiles when finished.</p>
     {state==="loading"&&<p className="muted" role="status">Loading the browser agent…</p>}
     {state==="error"&&<div className="notice error" role="alert">{detail}. The guided demo remains available above.</div>}
     <div ref={mountRef} id="haysel-agent" className="agent-mount" aria-label="Haysel Market live agent"/>

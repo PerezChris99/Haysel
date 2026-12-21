@@ -121,3 +121,19 @@ test("all navigation and network footer links use current public site origins",a
     assert.deepEqual(manifest.allowed_peers,["https://haysel.pages.dev","https://perez.haysel.pages.dev"]);
   }
 });
+
+test("CSP allows each provider exposed by the pinned BYOK settings UI",async()=>{
+  const providerOrigins=[
+    "https://api.openai.com",
+    "https://openrouter.ai",
+    "https://api.groq.com",
+    "https://generativelanguage.googleapis.com",
+    "https://api.anthropic.com"
+  ];
+  for(const site of sites){
+    const headers=await read(`../sites/${site}/public/_headers`);
+    for(const origin of providerOrigins){
+      assert.ok(headers.includes(origin),`${site}: CSP blocks supported BYOK provider ${origin}`);
+    }
+  }
+});

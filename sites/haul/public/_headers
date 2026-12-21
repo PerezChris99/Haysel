@@ -3,7 +3,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://upload.wikimedia.org; font-src 'self' data:; connect-src 'self' https://haysel.pages.dev https://perez.haysel.pages.dev https://api.openai.com https://openrouter.ai https://api.groq.com https://generativelanguage.googleapis.com; worker-src 'self' blob:; frame-ancestors https://haysel.pages.dev https://perez.haysel.pages.dev; base-uri 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://upload.wikimedia.org; font-src 'self' data:; connect-src 'self' https://haysel.pages.dev https://perez.haysel.pages.dev https://api.openai.com https://openrouter.ai https://api.groq.com https://generativelanguage.googleapis.com https://api.anthropic.com; worker-src 'self' blob:; frame-ancestors https://haysel.pages.dev https://perez.haysel.pages.dev; base-uri 'self'; object-src 'none'
   Permissions-Policy: geolocation=(), microphone=(), camera=()
 
 /agent-manifest.json
