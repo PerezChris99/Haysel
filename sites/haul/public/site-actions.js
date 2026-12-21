@@ -22,7 +22,7 @@ export const HaulOperations={
  async reserveTruck(args,{requestId,callerOrigin}={}){
   if(callerOrigin&&callerOrigin!==MARKET_ORIGIN)return{ok:false,code:"CALLER_NOT_ALLOWED",reason:"This haulage action is not available to the calling origin."};
   if(!validRequestId(requestId))return{ok:false,code:"REQUEST_ID_REQUIRED",reason:"A stable action request ID is required."};
-  if(typeof args.truckId!=="string"||typeof args.buyerRef!=="string"||!Number.isInteger(args.expectedVersion)||!Number.isFinite(args.expectedPricePerTrip)||!Number.isFinite(args.quantityTonnes))return{ok:false,code:"INVALID_INPUT",reason:"The reservation input is incomplete."};
+  if(typeof args.truckId!=="string"||typeof args.buyerRef!=="string"||!Number.isInteger(args.expectedVersion)||!Number.isSafeInteger(args.expectedPricePerTrip)||args.expectedPricePerTrip<=0||!Number.isFinite(args.quantityTonnes))return{ok:false,code:"INVALID_INPUT",reason:"The reservation input is incomplete."};
   if(args.quantityTonnes<0.1||args.quantityTonnes>100||Math.abs(args.quantityTonnes*1000-Math.round(args.quantityTonnes*1000))>1e-7)return{ok:false,code:"INVALID_QUANTITY",reason:"The shipment quantity must be between 0.1 and 100 tonnes in increments of 0.001 tonne."};
   if(args.buyerRef.length<3||args.buyerRef.length>80||/[@+()]/.test(args.buyerRef))return{ok:false,code:"INVALID_BUYER_REFERENCE",reason:"Use a short non-personal buyer reference; do not send contact details."};
   return withLock(async()=>{
@@ -32,6 +32,7 @@ export const HaulOperations={
    const truck=s.trucks.find(t=>t.id===args.truckId);
    if(!truck)return{ok:false,code:"TRUCK_NOT_FOUND",reason:"That truck does not exist in the fleet catalogue."};
    if(truck.status!=="available")return{ok:false,code:"TRUCK_UNAVAILABLE",reason:"That truck is no longer available."};
+   if(!Number.isSafeInteger(truck.pricePerTrip)||truck.pricePerTrip<=0)return{ok:false,code:"INVALID_PRICE",reason:"The stored trip quote is not a safe positive UGX integer."};
    if(truck.pricePerTrip!==args.expectedPricePerTrip)return{ok:false,code:"PRICE_CHANGED",reason:"The trip quote changed. Read the current fleet and ask the visitor to review the updated total."};
    if(args.quantityTonnes>truck.capacityTonnes+1e-9)return{ok:false,code:"LOAD_EXCEEDS_CAPACITY",reason:`This truck is limited to ${truck.capacityTonnes} tonnes.`};
    truck.status="reserved";truck.reservedFor=args.buyerRef;s.version+=1;

@@ -23,7 +23,7 @@ export const FarmOperations={
  async reserveLot(args,{requestId,callerOrigin}={}){
   if(callerOrigin&&callerOrigin!==MARKET_ORIGIN)return{ok:false,code:"CALLER_NOT_ALLOWED",reason:"This farm action is not available to the calling origin."};
   if(!validRequestId(requestId))return{ok:false,code:"REQUEST_ID_REQUIRED",reason:"A stable action request ID is required."};
-  if(typeof args.lotId!=="string"||typeof args.buyerRef!=="string"||!Number.isInteger(args.expectedVersion)||!Number.isFinite(args.expectedPricePerTonne)||!Number.isFinite(args.quantityTonnes))return{ok:false,code:"INVALID_INPUT",reason:"The reservation input is incomplete."};
+  if(typeof args.lotId!=="string"||typeof args.buyerRef!=="string"||!Number.isInteger(args.expectedVersion)||!Number.isSafeInteger(args.expectedPricePerTonne)||args.expectedPricePerTonne<=0||!Number.isFinite(args.quantityTonnes))return{ok:false,code:"INVALID_INPUT",reason:"The reservation input is incomplete."};
   if(args.quantityTonnes<0.1||args.quantityTonnes>100||Math.abs(args.quantityTonnes*1000-Math.round(args.quantityTonnes*1000))>1e-7)return{ok:false,code:"INVALID_QUANTITY",reason:"The requested lot quantity must be between 0.1 and 100 tonnes in increments of 0.001 tonne."};
   if(args.buyerRef.length<3||args.buyerRef.length>80||/[@+()]/.test(args.buyerRef))return{ok:false,code:"INVALID_BUYER_REFERENCE",reason:"Use a short non-personal buyer reference; do not send contact details."};
   return withLock(async()=>{
@@ -33,15 +33,18 @@ export const FarmOperations={
    const lot=s.lots.find(l=>l.id===args.lotId);
    if(!lot)return{ok:false,code:"LOT_NOT_FOUND",reason:"That lot does not exist in the farm catalogue."};
    if(lot.status!=="available")return{ok:false,code:"LOT_UNAVAILABLE",reason:"That lot is no longer available."};
+   if(!Number.isSafeInteger(lot.pricePerTonne)||lot.pricePerTonne<=0)return{ok:false,code:"INVALID_PRICE",reason:"The stored lot price is not a safe positive UGX integer."};
    if(lot.pricePerTonne!==args.expectedPricePerTonne)return{ok:false,code:"PRICE_CHANGED",reason:"The lot price changed. Read the current catalogue and ask the visitor to review the updated total."};
    if(args.quantityTonnes>lot.quantityTonnes+1e-9)return{ok:false,code:"INSUFFICIENT_QUANTITY",reason:`Only ${lot.quantityTonnes} tonnes remain in this sample lot.`};
    const reservedQuantity=args.quantityTonnes;
+   const totalProduceCost=Math.round(reservedQuantity*lot.pricePerTonne);
+   if(!Number.isSafeInteger(totalProduceCost))return{ok:false,code:"PRICE_OUT_OF_RANGE",reason:"The produce cost exceeds the safe UGX integer range; no reservation was made."};
    const remaining=Number(Math.max(0,lot.quantityTonnes-reservedQuantity).toFixed(3));
    lot.quantityTonnes=remaining;
    lot.reservedTonnes=Number(((lot.reservedTonnes||0)+reservedQuantity).toFixed(3));
    if(remaining<=1e-9){lot.quantityTonnes=0;lot.status="reserved";}
    s.version+=1;
-   const reservation={receiptId:makeId("FARM"),lotId:lot.id,buyerRef:args.buyerRef,quantityTonnes:reservedQuantity,remainingTonnes:lot.quantityTonnes,grade:lot.grade,pricePerTonne:lot.pricePerTonne,totalProduceCost:Math.round(reservedQuantity*lot.pricePerTonne),status:"reserved_on_this_browser_origin",reservedAt:new Date().toISOString()};
+   const reservation={receiptId:makeId("FARM"),lotId:lot.id,buyerRef:args.buyerRef,quantityTonnes:reservedQuantity,remainingTonnes:lot.quantityTonnes,grade:lot.grade,pricePerTonne:lot.pricePerTonne,totalProduceCost,status:"reserved_on_this_browser_origin",reservedAt:new Date().toISOString()};
    const result={ok:true,reservation,version:s.version,scope:"browser-local-demo"};
    s.receipts.unshift(reservation);s.idempotency[requestId]={fingerprint,result};saveStore(s);return copy(result);
   });

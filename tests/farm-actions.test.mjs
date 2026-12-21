@@ -44,3 +44,17 @@ test("farm serializes two reservations that race on the same inventory version",
  assert.equal(FarmOperations.listLots().version,1);
  assert.equal(FarmOperations.listLots().lots[0].quantityTonnes,1.5);
 });
+
+test("farm refuses an unsafe produce cost before changing stock",async()=>{
+ resetStorage();
+ const stored=JSON.parse(localStorage.getItem("haysel.farm.action-state.v1")||"null");
+ const lot=FarmOperations.listLots().lots[0];
+ const state=JSON.parse(localStorage.getItem("haysel.farm.action-state.v1")||"null");
+ const seed=state||{version:0,lots:[lot],receipts:[],idempotency:{}};
+ seed.lots[0].pricePerTonne=Number.MAX_SAFE_INTEGER;
+ localStorage.setItem("haysel.farm.action-state.v1",JSON.stringify(seed));
+ const current=FarmOperations.listLots().lots[0];
+ const result=await FarmOperations.reserveLot({lotId:current.id,buyerRef:"REQ-TEST-130",quantityTonnes:2,expectedVersion:0,expectedPricePerTonne:current.pricePerTonne},{requestId:"farm-unsafe-price",callerOrigin:MARKET});
+ assert.equal(result.code,"PRICE_OUT_OF_RANGE");
+ assert.equal(FarmOperations.listLots().version,0);
+});

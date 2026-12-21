@@ -31,7 +31,9 @@ const confirmDeal=(args,{requestId}={})=>{
  if(Math.abs(args.quantityTonnes-s.request.quantity)>1e-9)return refuse("REQUEST_QUANTITY_MISMATCH","The proposed deal quantity does not match the buyer's request.");
  if(args.quantityTonnes<0.1||args.quantityTonnes>100||Math.abs(args.quantityTonnes*1000-Math.round(args.quantityTonnes*1000))>1e-7||!Number.isSafeInteger(args.pricePerTonne)||args.pricePerTonne<=0||!Number.isSafeInteger(args.transportCost)||args.transportCost<0||!Number.isSafeInteger(args.total)||args.total<=0)return refuse("INVALID_PRICING","The quantity, unit price, transport cost or total is invalid.");
  const produceCost=Math.round(args.quantityTonnes*args.pricePerTonne);
+ if(!Number.isSafeInteger(produceCost))return refuse("INVALID_PRICING","The produce cost exceeds the safe UGX integer range.");
  const expectedTotal=produceCost+args.transportCost;
+ if(!Number.isSafeInteger(expectedTotal))return refuse("INVALID_PRICING","The combined deal total exceeds the safe UGX integer range.");
  if(args.total!==expectedTotal)return refuse("TOTAL_MISMATCH",`The submitted total does not match the line items. Expected UGX ${expectedTotal.toLocaleString("en-UG")}.`);
  const result={ok:true,deal:{dealRef:makeId("HAY"),requestRef:s.request.requestRef,lotId:args.lotId,truckId:args.truckId,farmReceiptId:args.farmReceiptId,haulReceiptId:args.haulReceiptId,quantityTonnes:args.quantityTonnes,pricePerTonne:args.pricePerTonne,produceCost,transportCost:args.transportCost,total:expectedTotal,destination:s.request.destination,deliveryDeadline:s.request.deadline,status:"peer_receipts_reported",recordedAt:new Date().toISOString()},note:"Market recorded the receipts reported by the two owning sites. This summary is not a distributed atomic transaction."};
  s.version+=1;s.deal=result.deal;s.idempotency[requestId]={fingerprint,result};writeStore(s);return copy(result);
