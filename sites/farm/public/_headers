@@ -33,6 +33,9 @@
 /index.html
   Cache-Control: no-store, max-age=0, must-revalidate
 
+/deployment-version.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
 /deployment-version.json
   Cache-Control: no-store, max-age=0, must-revalidate
 
