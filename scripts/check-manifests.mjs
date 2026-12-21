@@ -79,6 +79,7 @@ for(const peer of peers){
   check(buyer.tools?.some(agent=>(agent.tools||[]).includes(url)),`market: buyer agent does not call ${url}`);
   check(Object.values(links.networks?.haysel_market||{}).includes(url),`market: links.json does not bind ${url}`);
   check(marketHeaders.includes(peer.origin),`market: CSP does not allow peer bridge origin ${peer.origin}`);
+  check(marketHeaders.includes("frame-src")&&marketHeaders.includes(peer.origin),`market: CSP frame-src does not allow peer bridge origin ${peer.origin}`);
 }
 const rootPackage=json(await read("package.json"),"package.json");
 check(rootPackage?.workspaces?.length===3,"root package must declare three site workspaces");
