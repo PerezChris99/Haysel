@@ -25,7 +25,10 @@
     "deploy:pages": "bash scripts/deploy.sh --deploy",
     "check:build-output": "node scripts/check-build-output.mjs",
     "check:agentic-site": "node scripts/check-agentic-site.mjs",
-    "check:agentic-sites": "npm run check:agentic-site -- sites/market/public && npm run check:agentic-site -- sites/farm/public && npm run check:agentic-site -- sites/haul/public"
+    "check:agentic-sites": "npm run check:agentic-site -- sites/market/public && npm run check:agentic-site -- sites/farm/public && npm run check:agentic-site -- sites/haul/public",
+    "check:build-output:market": "node scripts/check-build-output.mjs market",
+    "check:build-output:farm": "node scripts/check-build-output.mjs farm",
+    "check:build-output:haul": "node scripts/check-build-output.mjs haul"
   },
   "engines": {
     "node": ">=22.12.0",
