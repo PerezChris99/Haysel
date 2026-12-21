@@ -54,7 +54,7 @@ npm run test
 npm run build
 ```
 
-The committed `package-lock.json` pins the complete workspace dependency tree for repeatable `npm ci` installations. GitHub Actions runs manifest checks, dependency audit, automated tests and all three production builds on development and release branches. The build-output integrity check verifies that each generated `dist` includes its manifests, bridges, data, redirects and all 38 pinned runtime files, and enforces gzip bundle budgets. The build downloads the official nsDeploy browser runtime from a pinned upstream commit into each site's `public/runtime/` folder. The vendor script verifies each Git blob SHA-1 before writing; the runtime files are not patched. A network connection is required on first build. The three sites are independent Vite builds and produce `sites/<site>/dist/`.
+The committed `package-lock.json` pins the complete workspace dependency tree for repeatable `npm ci` installations. GitHub Actions workflows were intentionally removed because the account's Actions quota is exhausted and automated workflow runs are not required for this project. Verification is performed manually using the documented local gates; pushes and pull requests therefore do not receive automatic CI results. See [CI and verification policy](docs/ci-policy.md). The build-output integrity check verifies that each generated `dist` includes its manifests, bridges, data, redirects and all 38 pinned runtime files, and enforces gzip bundle budgets. The build downloads the official nsDeploy browser runtime from a pinned upstream commit into each site's `public/runtime/` folder. The vendor script verifies each Git blob SHA-1 before writing; the runtime files are not patched. A network connection is required on first build. The three sites are independent Vite builds and produce `sites/<site>/dist/`.
 
 For a quick local preview:
 
@@ -85,13 +85,15 @@ Create the Pages projects and configure the account/token outside this repositor
 | `main` | Production/release branch |
 | `perez` | Development branch |
 
-Application work is developed on `perez`. A pinned GitHub Actions workflow runs `npm ci`, `npm audit --audit-level=high`, manifest checks, tests and all three production builds on `perez` and `main`, and on pull requests targeting `main`. Release approval still requires deployed cross-origin conformance and a live provider/browser check.
+Application work is developed on `perez`. No GitHub Actions workflow is present or expected to run. The maintainer executes the local verification commands and records evidence before merging or deploying. Release approval still requires deployed cross-origin conformance and a live provider/browser check.
 
 ## Documentation
 
 - [Architecture](docs/architecture.md)
 - [Peer consent and trust boundaries](docs/peer-consent.md)
 - [Conformance procedure](docs/conformance.md)
+- [CI and verification policy](docs/ci-policy.md)
+- [Hackathon requirements and judging plan](docs/hackathon-guide.md)
 - [Decisions](docs/decisions.md)
 - [Problems and fixes](docs/problems.md)
 - [Backlog](docs/backlog.md)
