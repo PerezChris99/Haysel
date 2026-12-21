@@ -4,6 +4,7 @@ const makeId=prefix=>`${prefix}-${globalThis.crypto?.randomUUID?.()||`${Date.now
 function readStore(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(s&&Number.isInteger(s.version)&&s.idempotency)return s;}catch{}return{version:0,request:null,deal:null,idempotency:{}};}
 function writeStore(s){localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
 function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200;}
+function validDate(value){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const parsed=new Date(`${value}T00:00:00.000Z`);return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value;}
 function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
 function refuse(code,reason){return{ok:false,code,reason};}
 const createRequest=(args,{requestId}={})=>{
@@ -11,7 +12,7 @@ const createRequest=(args,{requestId}={})=>{
  if(!["maize","beans","rice","coffee","sorghum"].includes(args.crop))return refuse("UNSUPPORTED_CROP","Choose a crop supported by this demonstration.");
  if(!Number.isFinite(args.quantity)||args.quantity<=0||args.quantity>100)return refuse("INVALID_QUANTITY","Quantity must be greater than zero and no more than 100 tonnes.");
  if(typeof args.destination!=="string"||!args.destination.trim()||args.destination.length>80)return refuse("INVALID_DESTINATION","Enter a valid delivery destination.");
- if(typeof args.deadline!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(args.deadline)||Number.isNaN(Date.parse(`${args.deadline}T00:00:00Z`)))return refuse("INVALID_DEADLINE","Use a valid delivery date.");
+ if(!validDate(args.deadline))return refuse("INVALID_DEADLINE","Use a valid calendar delivery date in YYYY-MM-DD format.");
  const s=readStore(),fingerprint=argsKey(args),previous=s.idempotency[requestId];
  if(previous){if(previous.fingerprint!==fingerprint)return refuse("REQUEST_ID_REUSE_MISMATCH","This request ID was already used with different request details.");return copy(previous.result);}
  s.version+=1;
