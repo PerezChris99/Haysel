@@ -7,7 +7,6 @@ import App from "./App.jsx";
 
 const mountNode=document.getElementById("root");
 if(!mountNode)throw new Error("Haysel application mount node #root is missing.");
-window.__HAYSEL_APP_BUILD_VERSION__=__HAYSEL_BUILD_VERSION__;
 
 createRoot(mountNode).render(
   <RootErrorBoundary>

@@ -43,7 +43,7 @@ for(const site of sites){
     "agent-manifest.json","links.json","site-actions.js",
     ".well-known/nsdeploy.json",".well-known/nsdeploy-agent.json",
     "bridge/action-bridge.html","bridge/agent-manifest.json",
-    "runtime/index.js","deployment-version.json","deployment-refresh.js","site-diagnostics.js"
+    "runtime/index.js","deployment-version.js","deployment-version.json","deployment-refresh.js","site-diagnostics.js"
   ];
   for(const path of required)check(await exists(join(publicDir,path),),`${site}: dist is missing ${path}`);
 
@@ -123,10 +123,12 @@ for(const site of sites){
   check(html.includes("/site-diagnostics.js")&&html.includes("/deployment-refresh.js"),`${site}: published index.html is missing runtime diagnostics or auto-refresh`);
   check(html.includes('class="app-boot-fallback"'),`${site}: published index.html has no visible startup fallback`);
   const headersText=await readFile(join(publicDir,"_headers"),"utf8");
-  for(const path of ["/index.html","/deployment-version.json","/deployment-refresh.js","/site-diagnostics.js"]){
+  for(const path of ["/index.html","/deployment-version.js","/deployment-version.json","/deployment-refresh.js","/site-diagnostics.js"]){
     check(headersText.includes(path)&&headersText.includes("Cache-Control: no-store"),`${site}: ${path} is not configured to bypass caches`);
   }
   check(headersText.includes("/assets/*")&&headersText.includes("Cache-Control: public, max-age=31536000, immutable"),`${site}: hashed Vite assets should be immutable-cached`);
+  const versionBootstrap=await readFile(join(publicDir,"deployment-version.js"),"utf8");
+  check(versionBootstrap.includes("window.__HAYSEL_APP_BUILD_VERSION__"),`${site}: version bootstrap does not publish the local build version`);
   const refreshSource=await readFile(join(publicDir,"deployment-refresh.js"),"utf8");
   check(refreshSource.includes('cache: "no-store"')&&refreshSource.includes("location.replace"),`${site}: deployment watcher must fetch uncached version data and force a full reload`);
   const diagnosticsSource=await readFile(join(publicDir,"site-diagnostics.js"),"utf8");

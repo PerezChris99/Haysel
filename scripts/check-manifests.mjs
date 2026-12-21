@@ -32,12 +32,12 @@ for(const site of sites){
   }
   const html=await read(`sites/${site}/index.html`);
   check(html.includes('rel="icon"')&&html.includes('/favicon.svg'),`${site}: browser-tab favicon is not linked in index.html`);
-  check(html.includes("/site-diagnostics.js")&&html.includes("/deployment-refresh.js"),site + ": startup diagnostics and deployment refresh scripts must be loaded by index.html");
+  check(html.includes("/deployment-version.js")&&html.includes("/site-diagnostics.js")&&html.includes("/deployment-refresh.js"),site + ": version bootstrap, startup diagnostics and deployment refresh scripts must be loaded by index.html");
   check(html.includes('class="app-boot-fallback"'),site + ": index.html must contain a visible startup fallback instead of an empty root");
-  const viteConfig=await read("sites/" + site + "/vite.config.js");
-  check(viteConfig.includes('createDeploymentVersionPlugin("' + site + '")'),site + ": Vite config must publish a per-deployment build version");
+  const sitePackage=json(await read("sites/" + site + "/package.json"),site + " package.json");
+  check(sitePackage?.scripts?.prebuild?.includes("generate-deployment-assets.mjs " + site),site + ": prebuild must generate deployment assets before Vite copies public files");
   const mainEntry=await read("sites/" + site + "/src/main.jsx");
-  check(mainEntry.includes("RootErrorBoundary")&&mainEntry.includes("__HAYSEL_BUILD_VERSION__"),site + ": React entry must catch render failures and expose its build version");
+  check(mainEntry.includes("RootErrorBoundary"),site + ": React entry must catch render failures with the shared error boundary");
   const actionSource=await read(`${pub}/site-actions.js`);
   check(!actionSource.includes("multipleOf"),`${site}: action schemas use unsupported multipleOf; enforce quantity precision in the action handler instead`);
   if(site!=="market")check(actionSource.includes("registerBridgeActions"),`${site}: owner action module must expose separate bridge registration`);
@@ -79,7 +79,7 @@ for(const site of sites){
   const redirects=await read(`${pub}/_redirects`);
   check(redirects.split(/\r?\n/).some(line=>line.trim()==="/* /index.html 200"),`${site}: static SPA fallback to index.html is missing`);
   const headers=await read(`${pub}/_headers`);
-  for(const path of ["/index.html","/deployment-version.json","/deployment-refresh.js","/site-diagnostics.js"]){
+  for(const path of ["/index.html","/deployment-version.js","/deployment-version.json","/deployment-refresh.js","/site-diagnostics.js"]){
     check(headers.includes(path)&&headers.includes("Cache-Control: no-store"),site + ": " + path + " must bypass browser/CDN caches after deployments");
   }
   check(headers.includes("/assets/*")&&headers.includes("Cache-Control: public, max-age=31536000, immutable"),site + ": content-hashed Vite assets should be immutable-cached");
@@ -118,8 +118,10 @@ for(const site of sites){
   check(headers.includes("https://upload.wikimedia.org"),`${site}: CSP does not allow the credited Wikimedia photo host`);
 }
 
-const deploymentPlugin=await read("scripts/vite-deployment-plugin.mjs");
-check(deploymentPlugin.includes("deployment-version.json")&&deploymentPlugin.includes("deployment-refresh.js")&&deploymentPlugin.includes("site-diagnostics.js"),"Vite deployment plugin must emit version, refresh and startup diagnostics assets");
+const deploymentAssets=await read("scripts/deployment-assets.mjs");
+const deploymentGenerator=await read("scripts/generate-deployment-assets.mjs");
+check(deploymentAssets.includes("deployment-version.json")&&deploymentAssets.includes("deployment-version.js")&&deploymentAssets.includes("deployment-refresh.js")&&deploymentAssets.includes("site-diagnostics.js"),"Deployment asset generator must define version, refresh and startup diagnostics assets");
+check(deploymentGenerator.includes("createDeploymentAssets")&&deploymentGenerator.includes("writeFile"),"Deployment prebuild must write generated assets into the public directory");
 const rootBoundary=await read("shared/components/RootErrorBoundary.jsx");
 check(rootBoundary.includes("getDerivedStateFromError")&&rootBoundary.includes("hayselAppReady"),"shared React root must provide a render error boundary and mark successful startup");
 const readme=await read("README.md");
