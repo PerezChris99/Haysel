@@ -30,3 +30,17 @@
 /bridge/action-bridge.html
   Access-Control-Allow-Origin: *
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://upload.wikimedia.org; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/deployment-version.json
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/deployment-refresh.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/site-diagnostics.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
