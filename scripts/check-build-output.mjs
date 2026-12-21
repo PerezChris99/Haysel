@@ -43,10 +43,13 @@ for(const site of sites){
     "agent-manifest.json","links.json","site-actions.js",
     ".well-known/nsdeploy.json",".well-known/nsdeploy-agent.json",
     "bridge/action-bridge.html","bridge/agent-manifest.json",
-    "runtime/index.js"
+    "runtime/index.js","deployment-version.js","deployment-version.json","deployment-refresh.js","site-diagnostics.js"
   ];
   for(const path of required)check(await exists(join(publicDir,path),),`${site}: dist is missing ${path}`);
 
+  const deployment=await readJson(join(publicDir,"deployment-version.json"),`${site} dist deployment version`);
+  check(deployment?.site===site,`${site}: deployment-version.json does not identify this site`);
+  check(typeof deployment?.version==="string"&&deployment.version.length>=8,`${site}: deployment version is missing or invalid`);
   const manifest=await readJson(join(publicDir,"agent-manifest.json"),`${site} dist agent-manifest`);
   const discovery=await readJson(join(publicDir,".well-known/nsdeploy.json"),`${site} dist nsdeploy discovery`);
   const agentDiscovery=await readJson(join(publicDir,".well-known/nsdeploy-agent.json"),`${site} dist agent discovery`);
@@ -116,6 +119,20 @@ for(const site of sites){
   check(cssGzip<=MAX_GZIP_CSS,`${site}: compiled CSS gzip budget exceeded (${cssGzip} > ${MAX_GZIP_CSS} bytes)`);
   const html=await readFile(join(publicDir,"index.html"),"utf8");
   check(html.includes("/assets/"),`${site}: index.html does not reference Vite production assets`);
+  check(!html.includes("/src/main.jsx"),`${site}: published index.html still points at the uncompiled JSX entry point`);
+  check(html.includes("/site-diagnostics.js")&&html.includes("/deployment-refresh.js"),`${site}: published index.html is missing runtime diagnostics or auto-refresh`);
+  check(html.includes('class="app-boot-fallback"'),`${site}: published index.html has no visible startup fallback`);
+  const headersText=await readFile(join(publicDir,"_headers"),"utf8");
+  for(const path of ["/index.html","/deployment-version.js","/deployment-version.json","/deployment-refresh.js","/site-diagnostics.js"]){
+    check(headersText.includes(path)&&headersText.includes("Cache-Control: no-store"),`${site}: ${path} is not configured to bypass caches`);
+  }
+  check(headersText.includes("/assets/*")&&headersText.includes("Cache-Control: public, max-age=31536000, immutable"),`${site}: hashed Vite assets should be immutable-cached`);
+  const versionBootstrap=await readFile(join(publicDir,"deployment-version.js"),"utf8");
+  check(versionBootstrap.includes("window.__HAYSEL_APP_BUILD_VERSION__"),`${site}: version bootstrap does not publish the local build version`);
+  const refreshSource=await readFile(join(publicDir,"deployment-refresh.js"),"utf8");
+  check(refreshSource.includes('cache: "no-store"')&&refreshSource.includes("location.replace"),`${site}: deployment watcher must fetch uncached version data and force a full reload`);
+  const diagnosticsSource=await readFile(join(publicDir,"site-diagnostics.js"),"utf8");
+  check(diagnosticsSource.includes("unhandledrejection")&&diagnosticsSource.includes("haysel-startup-error"),`${site}: startup diagnostics must surface unhandled failures`);
   report.push({site,jsAssets:js.length,cssAssets:css.length,jsGzipBytes:jsGzip,cssGzipBytes:cssGzip,runtimeFiles:runtimeLock.files.length});
 }
 

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "prebuild": "node ../../scripts/vendor-runtime.mjs haul",
+    "prebuild": "node ../../scripts/vendor-runtime.mjs haul && node ../../scripts/generate-deployment-assets.mjs haul",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0"

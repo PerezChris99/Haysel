@@ -32,6 +32,12 @@ for(const site of sites){
   }
   const html=await read(`sites/${site}/index.html`);
   check(html.includes('rel="icon"')&&html.includes('/favicon.svg'),`${site}: browser-tab favicon is not linked in index.html`);
+  check(html.includes("/deployment-version.js")&&html.includes("/site-diagnostics.js")&&html.includes("/deployment-refresh.js"),site + ": version bootstrap, startup diagnostics and deployment refresh scripts must be loaded by index.html");
+  check(html.includes('class="app-boot-fallback"'),site + ": index.html must contain a visible startup fallback instead of an empty root");
+  const sitePackage=json(await read("sites/" + site + "/package.json"),site + " package.json");
+  check(sitePackage?.scripts?.prebuild?.includes("generate-deployment-assets.mjs " + site),site + ": prebuild must generate deployment assets before Vite copies public files");
+  const mainEntry=await read("sites/" + site + "/src/main.jsx");
+  check(mainEntry.includes("RootErrorBoundary"),site + ": React entry must catch render failures with the shared error boundary");
   const actionSource=await read(`${pub}/site-actions.js`);
   check(!actionSource.includes("multipleOf"),`${site}: action schemas use unsupported multipleOf; enforce quantity precision in the action handler instead`);
   if(site!=="market")check(actionSource.includes("registerBridgeActions"),`${site}: owner action module must expose separate bridge registration`);
@@ -73,6 +79,10 @@ for(const site of sites){
   const redirects=await read(`${pub}/_redirects`);
   check(redirects.split(/\r?\n/).some(line=>line.trim()==="/* /index.html 200"),`${site}: static SPA fallback to index.html is missing`);
   const headers=await read(`${pub}/_headers`);
+  for(const path of ["/index.html","/deployment-version.js","/deployment-version.json","/deployment-refresh.js","/site-diagnostics.js"]){
+    check(headers.includes(path)&&headers.includes("Cache-Control: no-store"),site + ": " + path + " must bypass browser/CDN caches after deployments");
+  }
+  check(headers.includes("/assets/*")&&headers.includes("Cache-Control: public, max-age=31536000, immutable"),site + ": content-hashed Vite assets should be immutable-cached");
   for(const header of ["X-Content-Type-Options","Referrer-Policy","Strict-Transport-Security","Content-Security-Policy","Permissions-Policy","Access-Control-Allow-Origin"]){
     check(headers.includes(header),`${site}: missing required header ${header}`);
   }
@@ -81,15 +91,21 @@ for(const site of sites){
   check(!headers.includes("https://api.otari.ai"),`${site}: hosted Otari must not be configured as a browser router`);
   if(site==="market")check(headers.includes("X-Frame-Options: DENY"),"market: X-Frame-Options must remain DENY because no peer action bridge is shared");
   else check(!headers.includes("X-Frame-Options: DENY"),`${site}: X-Frame-Options DENY blocks the Market action bridge; rely on the exact CSP frame-ancestors allowlist`);
-  const callerOrigins=["https://haysel.pages.dev","https://87e87158.haysel.pages.dev"];
+  const callerOrigins=["https://haysel.pages.dev","https://perez.haysel.pages.dev"];
   if(site!=="market"){
     for(const callerOrigin of callerOrigins){
       check(headers.includes(callerOrigin)&&headers.includes("frame-ancestors"),`${site}: CSP does not permit Market action-bridge caller ${callerOrigin}`);
     }
-    check(actionSource.includes("https://haysel.pages.dev")&&actionSource.includes("https://87e87158.haysel.pages.dev"),`${site}: action bridge caller-origin allowlist does not match the deployed Market URLs`);
+    check(actionSource.includes("https://haysel.pages.dev")&&actionSource.includes("https://perez.haysel.pages.dev")&&!actionSource.includes("87e87158.haysel.pages.dev"),site + ": action bridge must trust canonical Market and stable branch preview only");
   }
   const siteSource=await read(`sites/${site}/src/site.js`);
   const homeSource=await read(`sites/${site}/src/pages/Home.jsx`);
+  if(site!=="market"){
+    check(homeSource.includes("https://haysel.pages.dev/#guided-demo"),site + ": buyer workflow CTA must point to the canonical Market hostname");
+    check(!homeSource.includes("87e87158.haysel.pages.dev"),site + ": retired Market hostname must not remain in public navigation");
+    check(actionSource.includes('const MARKET_ORIGINS=["https://haysel.pages.dev","https://perez.haysel.pages.dev"];'),site + ": action bridge must trust production Market and stable branch preview");
+    check(!actionSource.includes("87e87158.haysel.pages.dev"),site + ": retired Market hostname must not be trusted by owner-origin actions");
+  }
   const anchorTargets=[...siteSource.matchAll(/href:"\/?#([a-z0-9-]+)"/g)].map(match=>match[1]);
   const primaryTarget=siteSource.match(/primaryHref:"\/?#([a-z0-9-]+)"/);
   if(primaryTarget)anchorTargets.push(primaryTarget[1]);
@@ -101,6 +117,20 @@ for(const site of sites){
   check(siteSource.includes("heroCreditUrl:"),`${site}: hero photo attribution link is missing`);
   check(headers.includes("https://upload.wikimedia.org"),`${site}: CSP does not allow the credited Wikimedia photo host`);
 }
+
+const deploymentAssets=await read("scripts/deployment-assets.mjs");
+const deploymentGenerator=await read("scripts/generate-deployment-assets.mjs");
+check(deploymentAssets.includes("deployment-version.json")&&deploymentAssets.includes("deployment-version.js")&&deploymentAssets.includes("deployment-refresh.js")&&deploymentAssets.includes("site-diagnostics.js"),"Deployment asset generator must define version, refresh and startup diagnostics assets");
+check(deploymentGenerator.includes("createDeploymentAssets")&&deploymentGenerator.includes("writeFile"),"Deployment prebuild must write generated assets into the public directory");
+const rootBoundary=await read("shared/components/RootErrorBoundary.jsx");
+check(rootBoundary.includes("getDerivedStateFromError")&&rootBoundary.includes("hayselAppReady"),"shared React root must provide a render error boundary and mark successful startup");
+const readme=await read("README.md");
+const deploymentDoc=await read("docs/deployment.md");
+for(const [url,label] of [["https://haysel.pages.dev/","Market"],["https://hayselfarm.pages.dev/","Farm"],["https://hayselhaul.pages.dev/","Haul"]]){
+  check(readme.includes(url),"README must list the canonical " + label + " URL");
+  check(deploymentDoc.includes(url),"deployment guide must list the canonical " + label + " URL");
+}
+check(!readme.includes("87e87158.haysel.pages.dev"),"README must not publish the retired deployment-specific Market URL");
 const layoutSource=await read("shared/components/Layout.jsx");
 check(layoutSource.includes('<a key={item.href} href={item.href}>'),"shared Layout must use native anchors so same-page navigation scrolls to its target");
 const market=json(await read("sites/market/public/agent-manifest.json"),"market manifest");

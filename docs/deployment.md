@@ -160,13 +160,13 @@ Initially, every repository change triggers all three Pages projects. Keep watch
 
 ## After deployment — do not skip
 
-The project owner confirmed all three deployments on 21 December 2026. Current public URLs are [Market](https://87e87158.haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). The Market host includes a deployment hash; `https://haysel.pages.dev` is the expected stable project hostname, but verify it in Cloudflare before using it as the canonical share URL. Farm and Haul allow both the stable Market origin and the supplied Market deployment origin for owner-origin action bridges.
+Use these canonical production project URLs as the public share links: [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). The deployment-specific `87e87158.haysel.pages.dev` hostname is not the canonical Market URL and must not be used for peer discovery or action-bridge trust. Farm and Haul allow the production Market origin `https://haysel.pages.dev` and the stable `perez` branch preview `https://perez.haysel.pages.dev` for preview testing. The deployment-specific `87e87158.haysel.pages.dev` alias is rejected.
 
-A successful build means static files were published. It does **not** prove the live application or agent network works end to end.
+A successful build means static files were published. It does **not** prove the live application or agent network works end to end. Each build now publishes a unique deployment version. An already-open tab checks for a new version every 30 seconds and performs a full page reload when one is detected. The HTML, refresh watcher and version endpoint use `Cache-Control: no-store`; hashed Vite assets are immutable.
 
 Verify each public URL:
 
-- `https://87e87158.haysel.pages.dev`
+- `https://haysel.pages.dev`
 - `https://hayselfarm.pages.dev`
 - `https://hayselhaul.pages.dev`
 
@@ -183,8 +183,8 @@ The sample lots, routes, quotes and prices remain fictional demonstration fixtur
 
 ## Current deployment status
 
-- Three separate Git-connected Pages projects deployed: **confirmed by the project owner**.
-- Market URL: `https://87e87158.haysel.pages.dev/`.
+- Three separate Git-connected Pages projects: configured for Git-connected publication from `main`; latest browser rendering must be rechecked after deployment.
+- Market URL: `https://haysel.pages.dev/`.
 - Farm URL: `https://hayselfarm.pages.dev/`.
 - Haul URL: `https://hayselhaul.pages.dev/`.
 - Full browser BYOK, cross-origin peer consent, action execution and Stage 1 conformance: **still require live verification**.
