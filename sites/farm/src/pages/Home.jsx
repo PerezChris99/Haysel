@@ -31,7 +31,7 @@ export default function Home(){
    <p className="lead">{siteConfig.heroDescription}</p>
    <div className="hero-bottom">
     <a className="btn" href="#lots">Browse harvest lots <ArrowRight size={16} aria-hidden="true"/></a>
-    <a className="btn ghost" href="https://87e87158.haysel.pages.dev/#guided-demo">View buyer workflow <ArrowRight size={16} aria-hidden="true"/></a>
+    <a className="btn ghost" href="https://haysel.pages.dev/#guided-demo">View buyer workflow <ArrowRight size={16} aria-hidden="true"/></a>
    </div>
   </ParallaxHero>
 

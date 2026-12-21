@@ -1,4 +1,4 @@
-const MARKET_ORIGINS=["https://haysel.pages.dev","https://87e87158.haysel.pages.dev"];
+const MARKET_ORIGINS=["https://haysel.pages.dev"];
 const STORAGE_KEY="haysel.farm.action-state.v1";
 const DEMO_LOTS=[
 {id:"LOT-MAS-001",crop:"maize",quantityTonnes:2.5,grade:"A",unit:"tonnes",pricePerTonne:1200000,location:"Masindi",harvestDate:"2027-01-09",status:"available"},

@@ -12,11 +12,11 @@ The product responds to a concrete local coordination problem. FAO's coverage of
 
 | Site | Purpose | Public agent actions |
 |---|---|---|
-| [Haysel Market](https://87e87158.haysel.pages.dev/) | Buyer requests, peer discovery and deal review | `get_market_state`, `create_request`, `confirm_deal` |
+| [Haysel Market](https://haysel.pages.dev/) | Buyer requests, peer discovery and deal review | `get_market_state`, `create_request`, `confirm_deal` |
 | [Haysel Farm](https://hayselfarm.pages.dev/) | Farm-owned harvest lots and listing actions | `list_lots`, `reserve_lot` |
 | [Haysel Haul](https://hayselhaul.pages.dev/) | Carrier-owned routes, fleet and quotes | `quote_truck`, `reserve_truck` |
 
-All three sites have been deployed (confirmed by the project owner on 21 December 2026). The Market URL shown is the supplied deployment URL; see the deployment guide for the stable project-hostname note.
+The canonical project URLs are [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). These are the share URLs used for peer discovery and owner-origin action bridges. A successful deploy must still pass live browser and agent-network checks before it is considered verified.
 
 ## Uganda-first example
 
@@ -74,7 +74,7 @@ The root build runs manifest and agent-site preflights, the full Node test suite
 
 Haysel is prepared for **Git-connected Cloudflare Pages projects**. Cloudflare's Git integration provides preview deployments for `perez` and production deployments from `main`. Do not start with Direct Upload: Cloudflare does not allow a Direct Upload project to be converted to Git integration later.
 
-See [Cloudflare Pages deployment steps](docs/deployment.md) for the manual Cloudflare Dashboard setup. No ChatGPT plugin or Cloudflare API token is required for Git-connected deployments. The account owner must authorise Cloudflare's GitHub App for the `PerezChris99/Haysel` repository. The three public Pages URLs are live as reported by the project owner: [Market](https://87e87158.haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). Browser-level agent conformance and real action outcomes still require post-deploy verification.
+See [Cloudflare Pages deployment steps](docs/deployment.md) for the manual Cloudflare Dashboard setup. No ChatGPT plugin or Cloudflare API token is required for Git-connected deployments. The account owner must authorise Cloudflare's GitHub App for the `PerezChris99/Haysel` repository. The three public Pages URLs are live as reported by the project owner: [Market](https://haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). Browser-level agent conformance and real action outcomes still require post-deploy verification.
 
 ## Repository workflow
 
