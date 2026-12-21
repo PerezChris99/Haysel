@@ -1,3 +1,3 @@
-// Remote callers run this module on the Haul origin. Business logic stays in the
-// owner-owned action module so the local agent and peer visitors use identical checks.
-export { registerActions } from "../site-actions.js";
+// Peer calls execute the same haulage-owned business operations as the local agent,
+// but register only capabilities explicitly shared with the Market origin.
+export { registerBridgeActions as registerActions } from "../site-actions.js";
