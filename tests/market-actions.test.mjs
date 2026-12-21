@@ -26,3 +26,17 @@ test("market confirmation validates arithmetic and stores a receipt-backed recor
 });
 
 test("market rejects non-integer UGX unit prices and unsafe totals",()=>{resetStorage();const request=MarketOperations.createRequest(requestArgs,{requestId:"market-create-price"});const base={requestRef:request.request.requestRef,expectedVersion:request.version,lotId:"LOT-MAS-001",truckId:"TRK-MAS-010",farmReceiptId:"FARM-00000000-0000-4000-8000-000000000000",haulReceiptId:"HAUL-00000000-0000-4000-8000-000000000000",quantityTonnes:2,pricePerTonne:1200000.5,transportCost:900000,total:3300001};const result=MarketOperations.confirmDeal(base,{requestId:"market-price-decimal"});assert.equal(result.code,"INVALID_PRICING");});
+
+test("market request rejects tonnage outside the supported 0.001 tonne precision",()=>{
+ resetStorage();
+ const result=MarketOperations.createRequest({...requestArgs,quantity:0.333333},{requestId:"market-create-precision"});
+ assert.equal(result.code,"INVALID_QUANTITY");
+});
+
+test("market rejects produce-cost overflow even when line-item inputs are integers",()=>{
+ resetStorage();
+ const request=MarketOperations.createRequest(requestArgs,{requestId:"market-create-overflow"});
+ const args={requestRef:request.request.requestRef,expectedVersion:request.version,lotId:"LOT-MAS-001",truckId:"TRK-MAS-010",farmReceiptId:"FARM-00000000-0000-4000-8000-000000000000",haulReceiptId:"HAUL-00000000-0000-4000-8000-000000000000",quantityTonnes:2,pricePerTonne:Number.MAX_SAFE_INTEGER,transportCost:0,total:Number.MAX_SAFE_INTEGER};
+ const result=MarketOperations.confirmDeal(args,{requestId:"market-overflow"});
+ assert.equal(result.code,"INVALID_PRICING");
+});

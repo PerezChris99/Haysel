@@ -1,0 +1,125 @@
+import {access,readFile,readdir} from "node:fs/promises";
+import {gzipSync} from "node:zlib";
+import {resolve,dirname,join} from "node:path";
+import {fileURLToPath} from "node:url";
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const runtimeLock=JSON.parse(await readFile(resolve(root,"scripts/runtime-lock.json"),"utf8"));
+const sites=["market","farm","haul"];
+const problems=[];
+const report=[];
+const MAX_GZIP_JS=180*1024;
+const MAX_GZIP_CSS=48*1024;
+
+function check(condition,message){if(!condition)problems.push(message);}
+async function exists(path){try{await access(path);return true;}catch{return false;}}
+async function readJson(path,label){
+  try{return JSON.parse(await readFile(path,"utf8"));}
+  catch(error){problems.push(`${label}: invalid or unreadable JSON (${error.message})`);return null;}
+}
+async function listFiles(dir){
+  const output=[];
+  for(const entry of await readdir(dir,{withFileTypes:true})){
+    const absolute=join(dir,entry.name);
+    if(entry.isDirectory())output.push(...await listFiles(absolute));
+    else output.push(absolute);
+  }
+  return output;
+}
+
+for(const site of sites){
+  const dist=resolve(root,"sites",site,"dist");
+  const publicDir=resolve(dist);
+  if(!(await exists(dist))){
+    problems.push(`${site}: production dist directory is missing`);
+    continue;
+  }
+  const required=[
+    "index.html","404.html","_headers","_redirects",
+    "agent-manifest.json","links.json","site-actions.js",
+    ".well-known/nsdeploy.json",".well-known/nsdeploy-agent.json",
+    "bridge/action-bridge.html","bridge/agent-manifest.json",
+    "runtime/index.js"
+  ];
+  for(const path of required)check(await exists(join(publicDir,path),),`${site}: dist is missing ${path}`);
+
+  const manifest=await readJson(join(publicDir,"agent-manifest.json"),`${site} dist agent-manifest`);
+  const discovery=await readJson(join(publicDir,".well-known/nsdeploy.json"),`${site} dist nsdeploy discovery`);
+  const agentDiscovery=await readJson(join(publicDir,".well-known/nsdeploy-agent.json"),`${site} dist agent discovery`);
+  const links=await readJson(join(publicDir,"links.json"),`${site} dist links`);
+  if(manifest?.networks?.length!==1)problems.push(`${site}: dist manifest does not publish exactly one network`);
+  const networkName=manifest?.networks?.[0]?.name;
+  const networkPath=manifest?.networks?.[0]?.hocon?.replace(/^\.\//,"");
+  if(networkName&&networkPath){
+    const network=await readJson(join(publicDir,networkPath),`${site} dist network definition`);
+    check(discovery?.site===networkName,`${site}: deployed discovery network does not match manifest`);
+    check(agentDiscovery?.network===networkName,`${site}: deployed agent discovery does not match manifest`);
+    check(links?.networks&&typeof links.networks==="object",`${site}: deployed links map is missing`);
+    for(const action of manifest?.actions?.agentTools||[]){
+      check(network?.tools?.some(agent=>(agent.tools||[]).includes(`website_${action}`)),`${site}: deployed network is missing website_${action}`);
+    }
+  }else{
+    problems.push(`${site}: manifest network entry is invalid in dist`);
+  }
+
+  if(site==="market"){
+    for(const image of ["market-1.svg","market-2.svg","market-3.svg","market-4.svg"]){
+      check(await exists(join(publicDir,"images",image)),`market: dist is missing image ${image}`);
+    }
+    check(await exists(join(publicDir,"demo/market-fixtures.json")),"market: dist is missing its local guided-demo fixture");
+    const bridge=await readJson(join(publicDir,"bridge/agent-manifest.json"),"market dist bridge manifest");
+    check(!bridge?.actions,"market: dist bridge must not share buyer write actions");
+  }else{
+    const cataloguePath=site==="farm"?"peer-data/lots.json":"peer-data/trucks.json";
+    await readJson(join(publicDir,cataloguePath),`${site} dist peer catalogue`);
+    check(!(await readFile(join(publicDir,"_headers"),"utf8")).includes("X-Frame-Options: DENY"),`${site}: X-Frame-Options DENY would block the remote bridge`);
+    const bridge=await readJson(join(publicDir,"bridge/agent-manifest.json"),`${site} dist bridge manifest`);
+    check(bridge?.actions?.module==="./bridge-actions.js",`${site}: dist bridge manifest does not point to bridge-actions.js`);
+    check(await exists(join(publicDir,"bridge/bridge-actions.js")),`${site}: dist bridge action module is missing`);
+    for(const image of [`${site}-1.svg`,`${site}-2.svg`,`${site}-3.svg`,`${site}-4.svg`]){
+      check(await exists(join(publicDir,"images",image)),`${site}: dist is missing image ${image}`);
+    }
+  }
+
+  for(const [path] of runtimeLock.files){
+    check(await exists(join(publicDir,"runtime",path)),`${site}: dist is missing vendored runtime file runtime/${path}`);
+  }
+
+  const assetDir=join(publicDir,"assets");
+  if(!(await exists(assetDir))){
+    problems.push(`${site}: Vite asset directory is missing`);
+    continue;
+  }
+  const assets=await listFiles(assetDir);
+  const js=assets.filter(path=>path.endsWith(".js"));
+  const css=assets.filter(path=>path.endsWith(".css"));
+  check(js.length>0,`${site}: no compiled JavaScript assets found`);
+  check(css.length>0,`${site}: no compiled CSS assets found`);
+  const measure=async paths=>{
+    let total=0;
+    for(const path of paths){
+      const bytes=await readFile(path);
+      total+=gzipSync(bytes,{level:9}).byteLength;
+    }
+    return total;
+  };
+  const jsGzip=await measure(js);
+  const cssGzip=await measure(css);
+  check(jsGzip<=MAX_GZIP_JS,`${site}: compiled JavaScript gzip budget exceeded (${jsGzip} > ${MAX_GZIP_JS} bytes)`);
+  check(cssGzip<=MAX_GZIP_CSS,`${site}: compiled CSS gzip budget exceeded (${cssGzip} > ${MAX_GZIP_CSS} bytes)`);
+  const html=await readFile(join(publicDir,"index.html"),"utf8");
+  check(html.includes("/assets/"),`${site}: index.html does not reference Vite production assets`);
+  report.push({site,jsAssets:js.length,cssAssets:css.length,jsGzipBytes:jsGzip,cssGzipBytes:cssGzip,runtimeFiles:runtimeLock.files.length});
+}
+
+if(problems.length){
+  console.error(`Haysel build-output checks found ${problems.length} issue(s):`);
+  for(const problem of problems)console.error(`- ${problem}`);
+  process.exitCode=1;
+}else{
+  console.log("Haysel build-output integrity checks passed for all three sites.");
+  for(const item of report){
+    console.log(`${item.site}: ${item.jsAssets} JS asset(s), ${item.cssAssets} CSS asset(s), JS gzip ${item.jsGzipBytes} B, CSS gzip ${item.cssGzipBytes} B, ${item.runtimeFiles} verified runtime files`);
+  }
+  console.log(`Gzip budgets: JS <= ${MAX_GZIP_JS} bytes, CSS <= ${MAX_GZIP_CSS} bytes per site.`);
+}

@@ -6,7 +6,7 @@ export default function DealCard({deal,onConfirm,confirmed=false}){
  const local=deal.sourceMode==="local_demo_snapshot";
  return <Card className="p-6" style={{padding:24}}>
   <div style={{display:"flex",justifyContent:"space-between",gap:16,flexWrap:"wrap"}}>
-   <span className="pill"><span className="dot"/>{local?"Local demo snapshot":"Live peer catalogues"}</span><span className="eyebrow">DEAL PREVIEW</span>
+   <span className="pill"><span className="dot"/>{local?"Local demo snapshot":"Published peer snapshots"}</span><span className="eyebrow">DEAL PREVIEW</span>
   </div>
   <div className="grid-2" style={{marginTop:24}}>
    <div><div className="eyebrow">Farm lot</div><h3 style={{fontSize:"1.25rem",margin:"6px 0"}}>{deal.lot.id} · {deal.lot.grade} grade</h3><p className="muted" style={{margin:0}}>{deal.lot.crop} · {deal.quantityTonnes} tonnes · {deal.lot.location}</p><strong>{formatUGX(deal.produceCost)}</strong><p className="eyebrow">Produce cost</p></div>

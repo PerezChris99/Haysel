@@ -17,12 +17,13 @@
     "build:market": "npm --workspace haysel-market run build",
     "build:farm": "npm --workspace haysel-farm run build",
     "build:haul": "npm --workspace haysel-haul run build",
-    "build": "npm run check:manifests && npm run test && npm run build:market && npm run build:farm && npm run build:haul",
+    "build": "npm run check:manifests && npm run build:market && npm run build:farm && npm run build:haul && npm run check:build-output",
     "preview:market": "npm --workspace haysel-market run preview",
     "preview:farm": "npm --workspace haysel-farm run preview",
     "preview:haul": "npm --workspace haysel-haul run preview",
     "check:conformance": "bash scripts/check-conformance.sh",
-    "deploy:pages": "bash scripts/deploy.sh --deploy"
+    "deploy:pages": "bash scripts/deploy.sh --deploy",
+    "check:build-output": "node scripts/check-build-output.mjs"
   },
   "engines": {
     "node": ">=22.12.0",

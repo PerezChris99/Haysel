@@ -41,20 +41,20 @@ Peer networks execute in the visitor's browser through the official nsDeploy run
 
 ## Demo data and production boundary
 
-The committed sample lots and trucks are demonstration fixtures. When served as static files, browser-local reservations are not a globally authoritative inventory ledger and do not protect against two different visitors reserving the same asset. A production operator must connect the site-owned actions to an authoritative inventory/reservation service with durable idempotency, concurrency control and a reconciliation strategy. This boundary is deliberately visible in the product rather than hidden behind a success message.
+The committed sample lots and trucks are demonstration fixtures. Market reads published Farm and Haul JSON catalogue snapshots; those files do not update when an individual visitor changes browser-local demo state. Browser-local reservations are not a globally authoritative inventory ledger and do not protect against two different visitors reserving the same asset. A production operator must connect the site-owned actions to an authoritative inventory/reservation service with durable idempotency, concurrency control and a reconciliation strategy. This boundary is deliberately visible in the product rather than hidden behind a success message.
 
 ## Development
 
 Requires Node.js 22 or newer.
 
 ```bash
-npm install
+npm ci
 npm run check:manifests
 npm run test
 npm run build
 ```
 
-The build downloads the official nsDeploy browser runtime from a pinned upstream commit into each site's `public/runtime/` folder. The vendor script verifies each Git blob SHA-1 before writing; the runtime files are not patched. A network connection is required on first build. The three sites are independent Vite builds and produce `sites/<site>/dist/`.
+The committed `package-lock.json` pins the complete workspace dependency tree for repeatable `npm ci` installations. GitHub Actions runs manifest checks, dependency audit, automated tests and all three production builds on development and release branches. The build-output integrity check verifies that each generated `dist` includes its manifests, bridges, data, redirects and all 38 pinned runtime files, and enforces gzip bundle budgets. The build downloads the official nsDeploy browser runtime from a pinned upstream commit into each site's `public/runtime/` folder. The vendor script verifies each Git blob SHA-1 before writing; the runtime files are not patched. A network connection is required on first build. The three sites are independent Vite builds and produce `sites/<site>/dist/`.
 
 For a quick local preview:
 
@@ -85,7 +85,7 @@ Create the Pages projects and configure the account/token outside this repositor
 | `main` | Production/release branch |
 | `perez` | Development branch |
 
-All application work is committed to `perez`. No CI workflows are included. Release merging is deferred until the implementation and audit gates have passed.
+Application work is developed on `perez`. A pinned GitHub Actions workflow runs `npm ci`, `npm audit --audit-level=high`, manifest checks, tests and all three production builds on `perez` and `main`, and on pull requests targeting `main`. Release approval still requires deployed cross-origin conformance and a live provider/browser check.
 
 ## Documentation
 

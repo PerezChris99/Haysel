@@ -7,6 +7,7 @@ BRANCH="${CLOUDFLARE_PAGES_BRANCH:-perez}"
 
 # Build and verify all three static bundles before any upload.
 cd "$ROOT"
+npm test
 npm run build
 
 if [ "$MODE" != "--deploy" ]; then

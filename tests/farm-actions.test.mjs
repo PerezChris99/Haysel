@@ -21,3 +21,39 @@ test("Farm registers local actions locally and shares only Market-allowlisted br
 });
 
 test("farm rejects quantities with more precision than the inventory ledger supports",async()=>{resetStorage();const lot=FarmOperations.listLots().lots[0];const result=await FarmOperations.reserveLot({lotId:lot.id,buyerRef:"REQ-TEST-110",quantityTonnes:0.333333,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne},{requestId:"farm-precision",callerOrigin:MARKET});assert.equal(result.code,"INVALID_QUANTITY");});
+
+test("farm fails closed when the browser has no cross-context lock support",async()=>{
+ resetStorage();
+ const lot=FarmOperations.listLots().lots[0];
+ Object.defineProperty(globalThis,"navigator",{configurable:true,writable:true,value:{}});
+ const result=await FarmOperations.reserveLot({lotId:lot.id,buyerRef:"REQ-TEST-120",quantityTonnes:1,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne},{requestId:"farm-no-lock",callerOrigin:MARKET});
+ assert.equal(result.code,"LOCKING_UNAVAILABLE");
+ assert.equal(FarmOperations.listLots().version,0);
+ assert.equal(FarmOperations.listLots().lots[0].quantityTonnes,2.5);
+});
+test("farm serializes two reservations that race on the same inventory version",async()=>{
+ resetStorage();
+ const lot=FarmOperations.listLots().lots[0];
+ const base={lotId:lot.id,quantityTonnes:1,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne};
+ const results=await Promise.all([
+  FarmOperations.reserveLot({...base,buyerRef:"REQ-TEST-121"},{requestId:"farm-race-a",callerOrigin:MARKET}),
+  FarmOperations.reserveLot({...base,buyerRef:"REQ-TEST-122"},{requestId:"farm-race-b",callerOrigin:MARKET})
+ ]);
+ assert.equal(results.filter(x=>x.ok).length,1);
+ assert.equal(results.filter(x=>x.code==="STALE_INVENTORY").length,1);
+ assert.equal(FarmOperations.listLots().version,1);
+ assert.equal(FarmOperations.listLots().lots[0].quantityTonnes,1.5);
+});
+
+test("farm refuses an unsafe produce cost before changing stock",async()=>{
+ resetStorage();
+ const lot=FarmOperations.listLots().lots[0];
+ const state=JSON.parse(localStorage.getItem("haysel.farm.action-state.v1")||"null");
+ const seed=state||{version:0,lots:[lot],receipts:[],idempotency:{}};
+ seed.lots[0].pricePerTonne=Number.MAX_SAFE_INTEGER;
+ localStorage.setItem("haysel.farm.action-state.v1",JSON.stringify(seed));
+ const current=FarmOperations.listLots().lots[0];
+ const result=await FarmOperations.reserveLot({lotId:current.id,buyerRef:"REQ-TEST-130",quantityTonnes:2,expectedVersion:0,expectedPricePerTonne:current.pricePerTonne},{requestId:"farm-unsafe-price",callerOrigin:MARKET});
+ assert.equal(result.code,"PRICE_OUT_OF_RANGE");
+ assert.equal(FarmOperations.listLots().version,0);
+});

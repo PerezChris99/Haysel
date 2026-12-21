@@ -40,7 +40,7 @@ function validateLots(lots){
   for(const lot of lots){
     requireText(lot.id,"lot ID");requireText(lot.crop,"crop");requireText(lot.grade,"grade");requireText(lot.location,"lot origin");
     if(!Number.isFinite(lot.quantityTonnes)||lot.quantityTonnes<0||lot.quantityTonnes>100000)throw new Error("Farm catalogue contains an invalid lot quantity.");
-    if(!Number.isSafeInteger(lot.pricePerTonne)||lot.pricePerTonne<0)throw new Error("Farm catalogue contains an invalid unit price.");
+    if(!Number.isSafeInteger(lot.pricePerTonne)||lot.pricePerTonne<=0)throw new Error("Farm catalogue contains an invalid unit price.");
     if(!validDate(lot.harvestDate))throw new Error("Farm catalogue contains an invalid harvest date.");
     if(!["available","reserved","unavailable"].includes(lot.status))throw new Error("Farm catalogue contains an unrecognized lot status.");
   }
@@ -51,7 +51,7 @@ function validateTrucks(trucks){
   for(const truck of trucks){
     requireText(truck.id,"truck ID");requireText(truck.origin,"truck origin");requireText(truck.destination,"truck destination");
     if(!Number.isFinite(truck.capacityTonnes)||truck.capacityTonnes<0||truck.capacityTonnes>100000)throw new Error("Haul catalogue contains an invalid capacity.");
-    if(!Number.isSafeInteger(truck.pricePerTrip)||truck.pricePerTrip<0)throw new Error("Haul catalogue contains an invalid trip price.");
+    if(!Number.isSafeInteger(truck.pricePerTrip)||truck.pricePerTrip<=0)throw new Error("Haul catalogue contains an invalid trip price.");
     if(!validDate(truck.availableDate))throw new Error("Haul catalogue contains an invalid availability date.");
     if(!["available","reserved","unavailable"].includes(truck.status))throw new Error("Haul catalogue contains an unrecognized truck status.");
   }
@@ -59,7 +59,7 @@ function validateTrucks(trucks){
 }
 function compareOffers({lots,trucks,publisherFarm="Haysel Farm",publisherHaul="Haysel Haul",crop,quantity,destination,deadline,sourceMode}){
   validateLots(lots);validateTrucks(trucks);
-  if(typeof crop!=="string"||!crop.trim()||!Number.isFinite(quantity)||quantity<=0||quantity>100||typeof destination!=="string"||!destination.trim()||!validDate(deadline)){
+  if(typeof crop!=="string"||!crop.trim()||!Number.isFinite(quantity)||quantity<0.1||quantity>100||Math.abs(quantity*1000-Math.round(quantity*1000))>1e-7||typeof destination!=="string"||!destination.trim()||!validDate(deadline)){
     throw new Error("The buyer request is incomplete or invalid.");
   }
   const matchingLots=lots.filter(lot=>lot.status==="available"&&lot.crop.toLowerCase()===crop.toLowerCase()&&lot.quantityTonnes>=quantity&&lot.harvestDate<=deadline);
@@ -68,9 +68,12 @@ function compareOffers({lots,trucks,publisherFarm="Haysel Farm",publisherHaul="H
     const matchingTrucks=trucks.filter(truck=>truck.status==="available"&&truck.capacityTonnes>=quantity&&truck.origin.toLowerCase()===lot.location.toLowerCase()&&truck.destination.toLowerCase()===destination.toLowerCase()&&truck.availableDate<=deadline);
     for(const truck of matchingTrucks){
       const produceCost=Math.round(quantity*lot.pricePerTonne);
+      if(!Number.isSafeInteger(produceCost))throw new Error("Peer offer produce cost exceeds the safe UGX integer range.");
       const transportCost=truck.pricePerTrip;
+      const total=produceCost+transportCost;
+      if(!Number.isSafeInteger(total))throw new Error("Peer offer total exceeds the safe UGX integer range.");
       offers.push({
-        lot:{...lot},truck:{...truck},quantityTonnes:quantity,produceCost,transportCost,total:produceCost+transportCost,
+        lot:{...lot},truck:{...truck},quantityTonnes:quantity,produceCost,transportCost,total,
         deadline,destination,sourceMode,
         why:`The lot covers the requested ${quantity} tonnes and the carrier publishes capacity on the ${lot.location}–${destination} route before the requested date.`
       });
@@ -83,19 +86,34 @@ async function readJson(url,signal){
   if(!response.data||typeof response.data!=="object"||Array.isArray(response.data))throw new Error("Peer returned an invalid JSON object.");
   return response.data;
 }
+export function isPeerUnavailableError(error,{timedOut=false}={}){
+  if(timedOut)return true;
+  const status=error?.response?.status;
+  if([404,408,500,502,503,504].includes(status))return true;
+  if(error?.response)return false;
+  return ["ERR_NETWORK","ECONNABORTED","ETIMEDOUT"].includes(error?.code);
+}
+
 export async function loadPeerOffers({crop,quantity,destination,deadline}){
   const farm=checkedBase(FARM_BASE),haul=checkedBase(HAUL_BASE);
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
+  let timedOut=false;
+  const timeout=setTimeout(()=>{timedOut=true;controller.abort();},12000);
   try{
-    const [farmData,haulData]=await Promise.all([
-      readJson(`${farm}/peer-data/lots.json`,controller.signal),
-      readJson(`${haul}/peer-data/trucks.json`,controller.signal)
-    ]);
+    let farmData,haulData;
+    try{
+      [farmData,haulData]=await Promise.all([
+        readJson(`${farm}/peer-data/lots.json`,controller.signal),
+        readJson(`${haul}/peer-data/trucks.json`,controller.signal)
+      ]);
+    }catch(error){
+      error.demoFallbackAllowed=isPeerUnavailableError(error,{timedOut});
+      throw error;
+    }
     return compareOffers({
       lots:farmData.lots,trucks:haulData.trucks,
       publisherFarm:farmData.publisher||"Haysel Farm",publisherHaul:haulData.publisher||"Haysel Haul",
-      crop,quantity,destination,deadline,sourceMode:"live_peer_catalogues"
+      crop,quantity,destination,deadline,sourceMode:"published_peer_snapshots"
     });
   }finally{clearTimeout(timeout);}
 }
