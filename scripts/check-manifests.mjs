@@ -102,7 +102,7 @@ const workflowPath=".github/workflows/verify.yml";
 check(await exists(workflowPath),"GitHub Actions verification workflow is missing");
 if(await exists(workflowPath)){
   const workflow=await read(workflowPath);
-  for(const required of ["npm install","npm run check:manifests","npm test","npm run build","branches: [perez, main]"]){
+  for(const required of ["npm ci","npm audit --audit-level=high","npm run check:manifests","npm test","npm run build","branches: [perez, main]"]){
     check(workflow.includes(required),`GitHub Actions verification workflow must include: ${required}`);
   }
 }
