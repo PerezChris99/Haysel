@@ -5,7 +5,11 @@ import {fileURLToPath} from "node:url";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtimeLock=JSON.parse(await readFile(resolve(root,"scripts/runtime-lock.json"),"utf8"));
-const sites=["market","farm","haul"];
+const allSites=["market","farm","haul"];
+const requestedSites=process.argv.slice(2);
+const invalidSites=requestedSites.filter(site=>!allSites.includes(site));
+if(invalidSites.length)throw new Error(`Unknown site(s): ${invalidSites.join(", ")}. Expected market, farm or haul.`);
+const sites=requestedSites.length?[...new Set(requestedSites)]:allSites;
 const problems=[];
 const report=[];
 const MAX_GZIP_JS=180*1024;
@@ -117,7 +121,7 @@ if(problems.length){
   for(const problem of problems)console.error(`- ${problem}`);
   process.exitCode=1;
 }else{
-  console.log("Haysel build-output integrity checks passed for all three sites.");
+  console.log(`Haysel build-output integrity checks passed for: ${sites.join(", ")}.`);
   for(const item of report){
     console.log(`${item.site}: ${item.jsAssets} JS asset(s), ${item.cssAssets} CSS asset(s), JS gzip ${item.jsGzipBytes} B, CSS gzip ${item.cssGzipBytes} B, ${item.runtimeFiles} verified runtime files`);
   }
