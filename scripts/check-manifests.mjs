@@ -31,6 +31,7 @@ for(const site of sites){
     check(await exists(`${pub}/${path}`),`${site}: missing public file ${path}`);
   }
   const actionSource=await read(`${pub}/site-actions.js`);
+  if(site!=="market")check(actionSource.includes("registerBridgeActions"),`${site}: owner action module must expose separate bridge registration`);
   const bridgeHtml=await read(`${pub}/bridge/action-bridge.html`);
   check(bridgeHtml.includes("../runtime/action-bridge.js"),`${site}: bridge HTML must load the official runtime action-bridge.js`);
   check(bridge?.networks?.some(n=>n.name===name),`${site}: bridge manifest must identify ${name}`);
@@ -39,7 +40,7 @@ for(const site of sites){
     check(bridge?.actions?.module==="./bridge-actions.js",`${site}: remote bridge must load ./bridge-actions.js`);
     check(await exists(`${pub}/bridge/bridge-actions.js`),`${site}: bridge-actions.js is missing`);
     const bridgeSource=await read(`${pub}/bridge/bridge-actions.js`);
-    check(bridgeSource.includes("registerActions"),`${site}: bridge module must export registerActions`);
+    check(bridgeSource.includes("registerBridgeActions")&&bridgeSource.includes("as registerActions"),`${site}: bridge module must export the separate registerBridgeActions catalog as registerActions`);
   }else{
     check(!bridge?.actions,`market: buyer-specific write actions must not be shared with peer visitors`);
   }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {webcrypto} from "node:crypto";
-import {FarmOperations} from "../sites/farm/public/site-actions.js";
+import {FarmOperations,registerActions as registerFarmActions,registerBridgeActions as registerFarmBridgeActions} from "../sites/farm/public/site-actions.js";
 import {resetStorage} from "./helpers/storage.mjs";
 globalThis.crypto??=webcrypto;
 const MARKET="https://haysel-market.pages.dev";
@@ -9,3 +9,13 @@ test("farm list returns matching available lots and a version",()=>{resetStorage
 test("farm reserves the requested quantity and idempotently replays one request",async()=>{resetStorage();const lot=FarmOperations.listLots().lots[0];const args={lotId:lot.id,buyerRef:"REQ-TEST-100",quantityTonnes:2,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne};const first=await FarmOperations.reserveLot(args,{requestId:"farm-request-1",callerOrigin:MARKET});const replay=await FarmOperations.reserveLot(args,{requestId:"farm-request-1",callerOrigin:MARKET});assert.equal(first.ok,true);assert.equal(first.reservation.quantityTonnes,2);assert.equal(first.reservation.remainingTonnes,0.5);assert.deepEqual(replay,first);assert.equal(FarmOperations.listLots().version,1);});
 test("farm refuses idempotency-key mismatch, stale versions and insufficient remainder",async()=>{resetStorage();const lot=FarmOperations.listLots().lots[0];const args={lotId:lot.id,buyerRef:"REQ-TEST-100",quantityTonnes:2,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne};await FarmOperations.reserveLot(args,{requestId:"farm-request-2",callerOrigin:MARKET});const mismatch=await FarmOperations.reserveLot({...args,buyerRef:"REQ-TEST-101"},{requestId:"farm-request-2",callerOrigin:MARKET});assert.equal(mismatch.code,"REQUEST_ID_REUSE_MISMATCH");const stale=await FarmOperations.reserveLot({...args,buyerRef:"REQ-TEST-102"},{requestId:"farm-request-3",callerOrigin:MARKET});assert.equal(stale.code,"STALE_INVENTORY");const excess=await FarmOperations.reserveLot({...args,buyerRef:"REQ-TEST-103",quantityTonnes:1,expectedVersion:1},{requestId:"farm-request-4",callerOrigin:MARKET});assert.equal(excess.code,"INSUFFICIENT_QUANTITY");});
 test("farm rejects an unapproved caller origin",async()=>{resetStorage();const lot=FarmOperations.listLots().lots[0];const result=await FarmOperations.reserveLot({lotId:lot.id,buyerRef:"REQ-TEST-100",quantityTonnes:1,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne},{requestId:"farm-request-5",callerOrigin:"https://evil.example"});assert.equal(result.code,"CALLER_NOT_ALLOWED");});
+
+test("Farm registers local actions locally and shares only Market-allowlisted bridge actions",()=>{
+ const local=[],remote=[];
+ registerFarmActions({register:definition=>local.push(definition)});
+ registerFarmBridgeActions({register:definition=>remote.push(definition)});
+ assert.deepEqual(local.map(x=>x.name),["list_lots","reserve_lot"]);
+ assert.ok(local.every(x=>!x.availability||x.availability==="local-only"));
+ assert.ok(remote.every(x=>x.availability==="bridge"));
+ assert.ok(remote.every(x=>x.callerOrigins?.length===1&&x.callerOrigins[0]===MARKET));
+});
