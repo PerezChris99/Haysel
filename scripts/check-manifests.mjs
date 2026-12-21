@@ -27,7 +27,7 @@ for(const site of sites){
   check(actions.version===1,`${site}: action protocol version must be 1`);
   check(actions.module==="./site-actions.js",`${site}: actions.module must be ./site-actions.js`);
   check(actions.bridge==="./bridge/action-bridge.html",`${site}: actions.bridge must point to the owner-origin bridge`);
-  for(const path of ["site-actions.js","bridge/action-bridge.html",".nojekyll","_headers","404.html"]){
+  for(const path of ["site-actions.js","bridge/action-bridge.html",".nojekyll","_headers","_redirects","404.html"]){
     check(await exists(`${pub}/${path}`),`${site}: missing public file ${path}`);
   }
   const actionSource=await read(`${pub}/site-actions.js`);
@@ -60,6 +60,8 @@ for(const site of sites){
   check(discovery?.exports?.some(x=>x.network===name&&x.front_man===entry.front_man),`${site}: discovery export does not match manifest`);
   check(Array.isArray(discovery?.imports),`${site}: discovery imports must be an array`);
   check(links?.version===1&&links.networks&&typeof links.networks==="object",`${site}: links.json shape is invalid`);
+  const redirects=await read(`${pub}/_redirects`);
+  check(redirects.split("\\n").some(line=>line.trim()==="/* /index.html 200"),`${site}: static SPA fallback to index.html is missing`);
   const headers=await read(`${pub}/_headers`);
   for(const header of ["X-Content-Type-Options","Referrer-Policy","Strict-Transport-Security","Content-Security-Policy","Permissions-Policy","Access-Control-Allow-Origin"]){
     check(headers.includes(header),`${site}: missing required header ${header}`);

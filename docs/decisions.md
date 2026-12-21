@@ -17,3 +17,5 @@
 | D-012 | Farm and Haul omit the legacy X-Frame-Options header and rely on CSP frame-ancestors restricted to the Market origin. | The official nsDeploy peer-action bridge loads a remote read bridge in a hidden iframe; X-Frame-Options DENY would block it. Market retains DENY because it does not share peer actions. |
 
 | D-013 | Root site actions and peer bridge actions use separate registration exports over shared business functions. | A local agent must see its owner-local tools; remote agents only see actions explicitly marked bridge with exact caller origins. Re-exporting the bridge catalog as the local catalog hides local actions from the owner agent. |
+
+| D-014 | Each static site publishes a catch-all `_redirects` rule to `/index.html` with status 200. | React Router owns legal routes and the network URL page, so direct loads and browser refreshes must reach the SPA shell. The client renders its own NotFound route for unknown paths. |
