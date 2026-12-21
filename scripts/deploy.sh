@@ -5,21 +5,56 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MODE="${1:---build-only}"
 BRANCH="${CLOUDFLARE_PAGES_BRANCH:-perez}"
 
-# Build and verify all three static bundles before any upload.
+case "$MODE" in
+  --build-only|--deploy) ;;
+  *)
+    echo "Usage: $0 [--build-only|--deploy]" >&2
+    exit 2
+    ;;
+esac
+
 cd "$ROOT"
+
+if [ "$MODE" = "--deploy" ]; then
+  CURRENT_BRANCH="$(git branch --show-current)"
+  if [ -z "$CURRENT_BRANCH" ]; then
+    echo "Cannot deploy from a detached HEAD. Check out the branch matching CLOUDFLARE_PAGES_BRANCH." >&2
+    exit 1
+  fi
+  if [ "$CURRENT_BRANCH" != "$BRANCH" ]; then
+    echo "Refusing to deploy branch label '$BRANCH' from checked-out branch '$CURRENT_BRANCH'." >&2
+    echo "Check out '$BRANCH' or set CLOUDFLARE_PAGES_BRANCH to '$CURRENT_BRANCH'." >&2
+    exit 1
+  fi
+fi
+
+# GitHub Actions is disabled by policy. Run all release gates locally before upload.
+npm audit --audit-level=high
+npm run check:manifests
+npm run check:agentic-sites
 npm test
 npm run build
 
 if [ "$MODE" != "--deploy" ]; then
   cat <<'EOF'
-Build finished. Nothing was uploaded.
-To publish preview builds to existing Cloudflare Pages projects, set
-CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, create the projects
-haysel-market, haysel-farm and haysel-haul, then run:
+Build and local release gates passed. Nothing was uploaded.
+
+To publish the preview from branch perez:
+  export CLOUDFLARE_API_TOKEN="..."
+  export CLOUDFLARE_ACCOUNT_ID="..."
   ./scripts/deploy.sh --deploy
 
-The default branch is perez (preview). Use CLOUDFLARE_PAGES_BRANCH to
-select another branch. This script does not create Cloudflare projects.
+To publish the release from branch main:
+  git switch main
+  export CLOUDFLARE_PAGES_BRANCH=main
+  ./scripts/deploy.sh --deploy
+
+The existing Cloudflare Pages projects must be created first:
+  haysel-market
+  haysel-farm
+  haysel-haul
+
+This script does not create Cloudflare projects, domains or DNS records.
 EOF
   exit 0
 fi
@@ -34,6 +69,6 @@ for SITE in market farm haul; do
     echo "Missing build output: $DIST" >&2
     exit 1
   fi
-  echo "Publishing $PROJECT from branch $BRANCH"
+  echo "Publishing $PROJECT from checked-out branch $CURRENT_BRANCH"
   npx --yes wrangler pages deploy "$DIST" --project-name "$PROJECT" --branch "$BRANCH"
 done
