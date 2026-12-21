@@ -120,7 +120,8 @@ for(const site of sites){
 
 const deploymentAssets=await read("scripts/deployment-assets.mjs");
 const deploymentGenerator=await read("scripts/generate-deployment-assets.mjs");
-check(deploymentAssets.includes("deployment-version.json")&&deploymentAssets.includes("deployment-version.js")&&deploymentAssets.includes("deployment-refresh.js")&&deploymentAssets.includes("site-diagnostics.js"),"Deployment asset generator must define version, refresh and startup diagnostics assets");
+check(["deployment-version.json","deployment-version.js","deployment-refresh.js","site-diagnostics.js"].every(name=>deploymentGenerator.includes(`"${name}"`)),"Deployment prebuild must write all four deployment metadata, refresh and diagnostics assets");
+check(deploymentAssets.includes("window.__HAYSEL_APP_BUILD_VERSION__")&&deploymentAssets.includes('cache: "no-store"')&&deploymentAssets.includes("unhandledrejection")&&deploymentAssets.includes("haysel-startup-error"),"Deployment asset factory must generate the version marker, uncached refresh watcher and startup diagnostics");
 check(deploymentGenerator.includes("createDeploymentAssets")&&deploymentGenerator.includes("writeFile"),"Deployment prebuild must write generated assets into the public directory");
 const rootBoundary=await read("shared/components/RootErrorBoundary.jsx");
 check(rootBoundary.includes("getDerivedStateFromError")&&rootBoundary.includes("hayselAppReady"),"shared React root must provide a render error boundary and mark successful startup");
