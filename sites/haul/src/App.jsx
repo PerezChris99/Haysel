@@ -1,1 +1,0 @@
-import React from"react";import{SiteShell}from"@shared/components/SiteShell.jsx";import{siteConfig}from"./site.js";import Home from"./pages/Home.jsx";export default function App(){return <SiteShell config={siteConfig} Home={Home}/>}
