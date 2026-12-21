@@ -12,9 +12,9 @@ Create these three projects from the same GitHub repository:
 
 | Cloudflare Pages project | Production branch | Build output directory | Build command |
 |---|---|---|---|
-| `haysel-market` | `main` | `sites/market/dist` | See Market command below |
-| `haysel-farm` | `main` | `sites/farm/dist` | See Farm command below |
-| `haysel-haul` | `main` | `sites/haul/dist` | See Haul command below |
+| `haysel` | `main` | `sites/market/dist` | See Market command below |
+| `hayselfarm` | `main` | `sites/farm/dist` | See Farm command below |
+| `hayselhaul` | `main` | `sites/haul/dist` | See Haul command below |
 
 For **all three projects**, use:
 
@@ -108,7 +108,7 @@ This GitHub App authorisation is the only external account authorisation needed 
 
 ## Step 3 — Create the three Pages projects
 
-Create `haysel-market`, `haysel-farm` and `haysel-haul` one at a time from **Workers & Pages → Create application → Pages → Import an existing Git repository**.
+Create `haysel`, `hayselfarm` and `hayselhaul` one at a time from **Workers & Pages → Create application → Pages → Import an existing Git repository**.
 
 For each one:
 1. Select `PerezChris99/Haysel`.
@@ -160,13 +160,15 @@ Initially, every repository change triggers all three Pages projects. Keep watch
 
 ## After deployment — do not skip
 
+The project owner confirmed all three deployments on 21 December 2026. Current public URLs are [Market](https://87e87158.haysel.pages.dev/), [Farm](https://hayselfarm.pages.dev/) and [Haul](https://hayselhaul.pages.dev/). The Market host includes a deployment hash; `https://haysel.pages.dev` is the expected stable project hostname, but verify it in Cloudflare before using it as the canonical share URL. Farm and Haul allow both the stable Market origin and the supplied Market deployment origin for owner-origin action bridges.
+
 A successful build means static files were published. It does **not** prove the live application or agent network works end to end.
 
 Verify each public URL:
 
-- `https://haysel-market.pages.dev`
-- `https://haysel-farm.pages.dev`
-- `https://haysel-haul.pages.dev`
+- `https://87e87158.haysel.pages.dev`
+- `https://hayselfarm.pages.dev`
+- `https://hayselhaul.pages.dev`
 
 Then check:
 1. Each URL loads over HTTPS and serves the correct site.
@@ -181,8 +183,8 @@ The sample lots, routes, quotes and prices remain fictional demonstration fixtur
 
 ## Current deployment status
 
-- Repository configured for three separate Git-connected Pages projects: **yes**.
-- Cloudflare account selected: **not yet**.
-- Cloudflare GitHub App authorised for this repository: **not yet verified**.
-- Pages projects created: **no evidence yet**.
-- Public production deployments and Stage 1 conformance: **not yet verified**.
+- Three separate Git-connected Pages projects deployed: **confirmed by the project owner**.
+- Market URL: `https://87e87158.haysel.pages.dev/`.
+- Farm URL: `https://hayselfarm.pages.dev/`.
+- Haul URL: `https://hayselhaul.pages.dev/`.
+- Full browser BYOK, cross-origin peer consent, action execution and Stage 1 conformance: **still require live verification**.

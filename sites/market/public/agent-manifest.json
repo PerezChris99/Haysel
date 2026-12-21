@@ -27,8 +27,8 @@
     "byok_router": "https://api.openai.com/v1"
   },
   "allowed_peers": [
-    "https://haysel-farm.pages.dev",
-    "https://haysel-haul.pages.dev"
+    "https://hayselfarm.pages.dev",
+    "https://hayselhaul.pages.dev"
   ],
   "peer_policy": {
     "mode": "closed",

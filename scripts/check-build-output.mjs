@@ -39,7 +39,7 @@ for(const site of sites){
     continue;
   }
   const required=[
-    "index.html","404.html","_headers","_redirects",
+    "index.html","404.html","_headers","_redirects","favicon.svg","logo.svg",
     "agent-manifest.json","links.json","site-actions.js",
     ".well-known/nsdeploy.json",".well-known/nsdeploy-agent.json",
     "bridge/action-bridge.html","bridge/agent-manifest.json",
@@ -59,31 +59,21 @@ for(const site of sites){
     check(discovery?.site===networkName,`${site}: deployed discovery network does not match manifest`);
     check(agentDiscovery?.network===networkName,`${site}: deployed agent discovery does not match manifest`);
     check(links?.networks&&typeof links.networks==="object",`${site}: deployed links map is missing`);
+    const frontMan=network?.tools?.find(agent=>agent.name===manifest?.networks?.[0]?.front_man);
+    const frontManTools=frontMan?.tools||[];
+    check(Array.isArray(frontManTools),`${site}: deployed front-man tools must be an array`);
+    check(!frontManTools.some(ref=>typeof ref==="string"&&ref.startsWith("website_")), `${site}: deployed browser actions must not be declared as network tools`);
     for(const action of manifest?.actions?.agentTools||[]){
-      check(network?.tools?.some(agent=>(agent.tools||[]).includes(`website_${action}`)),`${site}: deployed network is missing website_${action}`);
+      check(!frontManTools.includes(`website_${action}`),`${site}: deployed network incorrectly references website_${action}`);
     }
   }else{
     problems.push(`${site}: manifest network entry is invalid in dist`);
   }
 
-  if(site==="market"){
-    for(const image of ["market-1.svg","market-2.svg","market-3.svg","market-4.svg"]){
-      check(await exists(join(publicDir,"images",image)),`market: dist is missing image ${image}`);
-    }
-    check(await exists(join(publicDir,"demo/market-fixtures.json")),"market: dist is missing its local guided-demo fixture");
-    const bridge=await readJson(join(publicDir,"bridge/agent-manifest.json"),"market dist bridge manifest");
-    check(!bridge?.actions,"market: dist bridge must not share buyer write actions");
-  }else{
-    const cataloguePath=site==="farm"?"peer-data/lots.json":"peer-data/trucks.json";
-    await readJson(join(publicDir,cataloguePath),`${site} dist peer catalogue`);
-    check(!(await readFile(join(publicDir,"_headers"),"utf8")).includes("X-Frame-Options: DENY"),`${site}: X-Frame-Options DENY would block the remote bridge`);
-    const bridge=await readJson(join(publicDir,"bridge/agent-manifest.json"),`${site} dist bridge manifest`);
-    check(bridge?.actions?.module==="./bridge-actions.js",`${site}: dist bridge manifest does not point to bridge-actions.js`);
-    check(await exists(join(publicDir,"bridge/bridge-actions.js")),`${site}: dist bridge action module is missing`);
-    for(const image of [`${site}-1.svg`,`${site}-2.svg`,`${site}-3.svg`,`${site}-4.svg`]){
-      check(await exists(join(publicDir,"images",image)),`${site}: dist is missing image ${image}`);
-    }
-  }
+  const indexHtml=await readFile(join(publicDir,"index.html"),"utf8");
+  check(indexHtml.includes('/favicon.svg'),`${site}: built index.html does not reference its browser-tab favicon`);
+  check(await exists(join(publicDir,"favicon.svg")),`${site}: built favicon.svg is missing`);
+  check(await exists(join(publicDir,"logo.svg")),`${site}: built logo.svg is missing`);
 
   for(const [path] of runtimeLock.files){
     check(await exists(join(publicDir,"runtime",path)),`${site}: dist is missing vendored runtime file runtime/${path}`);

@@ -5,8 +5,7 @@ export default function AgentWidget({mountId,title}){
   const [detail,setDetail]=useState("");
   useEffect(()=>{
     let live=true;
-    const runtimePath="/runtime/index.js";
-    import(/* @vite-ignore */ runtimePath)
+    import(/* @vite-ignore */ "/runtime/index.js")
       .then(({boot})=>boot(`#${mountId}`))
       .then(()=>{if(live)setState("ready");})
       .catch(error=>{
@@ -17,13 +16,21 @@ export default function AgentWidget({mountId,title}){
       });
     return()=>{live=false;};
   },[mountId]);
-  return <section className="panel" style={{padding:22}}>
-    <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}>
-      <div><span className="kicker">Published agent</span><h3 style={{margin:"7px 0",fontSize:"1.3rem"}}>{title}</h3></div>
-      <span className="pill">{state==="ready"?"Runtime ready":state==="error"?"Setup issue":"Loading runtime"}</span>
+  return <section className="agent-widget" aria-labelledby={`${mountId}-title`}>
+    <div className="agent-widget-head">
+      <div>
+        <span className="kicker">Published browser agent</span>
+        <h3 id={`${mountId}-title`}>{title}</h3>
+      </div>
+      <span className={`agent-state agent-state--${state}`} role="status">
+        <span className="agent-state-dot" aria-hidden="true"/>
+        {state==="ready"?"Runtime ready":state==="error"?"Setup issue":"Loading runtime"}
+      </span>
     </div>
-    <p className="muted" style={{fontSize:".88rem"}}>Use your own supported inference provider key in browser settings. No key is stored in this website's source.</p>
-    {state==="error"&&<div className="notice error">{detail}. The public catalogue remains available above.</div>}
-    <div id={mountId} style={{minHeight:190}}>{state==="loading"&&<p className="muted">Loading the official browser agent…</p>}</div>
+    <p className="agent-intro">Use your own supported inference provider key in browser settings. The key is not stored in this site's source.</p>
+    {state==="error"&&<div className="notice error" role="alert">{detail}. The public catalogue remains available above.</div>}
+    <div id={mountId} className="agent-mount" aria-label={title}>
+      {state==="loading"&&<p className="muted">Loading the browser agent…</p>}
+    </div>
   </section>;
 }

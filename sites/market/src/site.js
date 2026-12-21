@@ -1,1 +1,21 @@
-export const siteConfig={name:"Market",heroLabel:"Uganda-first harvest market",heroTitle:"From Ugandan farms to the markets that need them.",heroDescription:"A buyer-side agentic market showing how Kampala buyers can discover independently published produce lots and transport offers from places such as Masindi and Kiryandongo—with sample prices in UGX and each provider in control of its own data.",heroBadge:"Built in Uganda · designed for open markets",footerNote:"A Uganda-first buyer-side agentic website connecting independent farm and haulage sites. Public catalogue values are demonstration fixtures.",primaryHref:"/#guided-demo",primaryLabel:"Start a request",nav:[{label:"How it works",href:"/#how-it-works"},{label:"Uganda context",href:"/#uganda-context"},{label:"Guided demo",href:"/#guided-demo"},{label:"About",href:"/#about"}],images:["/images/market-1.svg","/images/market-2.svg","/images/market-3.svg","/images/market-4.svg"]};
+export const siteConfig={
+  name:"Market",
+  heroVariant:"market",
+  heroLabel:"Haysel Market, a Ugandan produce and transport marketplace",
+  heroTitle:"Price the harvest and the trip together.",
+  heroDescription:"Compare produce lots published by independent farms with transport capacity published by carriers. Start with a route from Masindi to Kampala, review the full cost, then decide who to contact.",
+  heroBadge:"Buyer workspace · Uganda",
+  heroImage:"https://upload.wikimedia.org/wikipedia/commons/1/16/Market_vendor.jpg",
+  heroPosition:"center 44%",
+  heroCredit:"Photo: MUKAAYA ROGERS · Public domain",
+  heroCreditUrl:"https://commons.wikimedia.org/wiki/File:Market_vendor.jpg",
+  footerNote:"Haysel Market connects independent produce and haulage offers. Catalogue values are fictional demonstration fixtures, not live supplier quotes.",
+  primaryHref:"/#guided-demo",
+  primaryLabel:"Build a request",
+  nav:[
+    {label:"How it works",href:"/#how-it-works"},
+    {label:"Uganda context",href:"/#uganda-context"},
+    {label:"Guided demo",href:"/#guided-demo"},
+    {label:"Live agent",href:"/#about"}
+  ]
+};
