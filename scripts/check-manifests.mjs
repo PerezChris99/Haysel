@@ -56,12 +56,14 @@ for(const site of sites){
   check(Array.isArray(discovery?.imports),`${site}: discovery imports must be an array`);
   check(links?.version===1&&links.networks&&typeof links.networks==="object",`${site}: links.json shape is invalid`);
   const headers=await read(`${pub}/_headers`);
-  for(const header of ["X-Content-Type-Options","X-Frame-Options","Referrer-Policy","Strict-Transport-Security","Content-Security-Policy","Permissions-Policy","Access-Control-Allow-Origin"]){
+  for(const header of ["X-Content-Type-Options","Referrer-Policy","Strict-Transport-Security","Content-Security-Policy","Permissions-Policy","Access-Control-Allow-Origin"]){
     check(headers.includes(header),`${site}: missing required header ${header}`);
   }
   check(headers.includes("frame-ancestors"),`${site}: CSP must declare frame-ancestors`);
+  if(site==="market")check(headers.includes("X-Frame-Options: DENY"),"market: X-Frame-Options must remain DENY because no peer action bridge is shared");
+  else check(!headers.includes("X-Frame-Options: DENY"),`${site}: X-Frame-Options DENY blocks the Market action bridge; rely on the exact CSP frame-ancestors allowlist`);
   const callerOrigin="https://haysel-market.pages.dev";
-  if(site!=="market")check(headers.includes(callerOrigin),`${site}: CSP does not permit the Market action-bridge caller`);
+  if(site!=="market")check(headers.includes(callerOrigin)&&headers.includes("frame-ancestors"),`${site}: CSP does not permit the Market action-bridge caller`);
   for(let i=1;i<=4;i++)check(await exists(`${pub}/images/${site}-${i}.svg`),`${site}: missing local image ${site}-${i}.svg`);
 }
 const market=json(await read("sites/market/public/agent-manifest.json"),"market manifest");

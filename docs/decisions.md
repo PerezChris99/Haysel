@@ -13,3 +13,5 @@
 | D-009 | Farm and Haul bridge framing is restricted to the Market origin by CSP. | The official remote-action bridge needs a trusted caller origin to read peer actions; other origins remain excluded. |
 | D-010 | Site action handlers use the runtime `requestId`, compare argument fingerprints and recheck current inventory versions and prices. | Prevents duplicate writes within the owner-origin demo state and refuses stale proposals. Production handlers must also enforce durable idempotency and concurrency in their authoritative service. |
 | D-011 | Swahili is not shipped in this version. | An incomplete translation would be misleading; English is the only complete locale. |
+
+| D-012 | Farm and Haul omit the legacy X-Frame-Options header and rely on CSP frame-ancestors restricted to the Market origin. | The official nsDeploy peer-action bridge loads a remote read bridge in a hidden iframe; X-Frame-Options DENY would block it. Market retains DENY because it does not share peer actions. |
