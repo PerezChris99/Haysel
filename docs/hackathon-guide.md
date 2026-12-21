@@ -28,7 +28,7 @@ The browser is the agent host. The visitor controls inference and gives consent 
 
 | Official requirement | What it means | Haysel implementation | Status before hosted checks |
 |---|---|---|---|
-| Publicly accessible, working open agentic website | A live HTTPS URL that works in a current browser, and behaves like the submission video/description. | Three independent Vite sites: Market, Farm and Haul; Cloudflare Pages deployment configuration exists. | **Not verified** — projects/origins and hosted browser behavior still need deployment checks. |
+| New or significantly updated project | A project must be new during the submission period, or significantly updated after it began. If an earlier project is reused, explain the material changes. | GitHub created the public Haysel repository on **21 December 2026**, after the submission period opened on **11 November 2026**. The submitted work is the three-site implementation in this repository. | **New repository established** — ensure the final submission accurately describes the entrant's own work and all third-party components. |\n| Publicly accessible, working open agentic website | A live HTTPS URL that works in a current browser, and behaves like the submission video/description. | Three independent Vite sites: Market, Farm and Haul; Cloudflare Pages deployment configuration exists. | **Not verified** — projects/origins and hosted browser behavior still need deployment checks. |
 | Public conforming JSON agent file | A public manifest that points to a portable, data-only agent network. | Each site publishes `agent-manifest.json` and a resolved `*.network.json`; all declare MVP `0.2`. | **Implemented in source** — public GET/CORS must be verified after deploy. |
 | Browser runtime | The published page must load a runtime that executes the JSON network in the browser. | Each build vendors 38 official nsDeploy runtime files from a pinned upstream commit and verifies Git blob hashes. | **Implemented in source** — must confirm all files are present on each deployed host. |
 | Human/agent interaction | A visitor can use the agent, and the network can call website capabilities. | Each site boots the runtime UI; each exposes owner-local actions such as listing lots, quoting trucks and preparing a buyer request. | **Implemented in source** — real browser interaction remains unverified. |
@@ -135,7 +135,7 @@ A submission can receive only one prize. Employee entrants are eligible only for
 
 ## 9. Hosting and deployment decision
 
-The challenge does **not** mandate a particular website host. The official Open Agentic Web documentation describes ordinary public HTTPS hosting and says sites can use existing web infrastructure. Otari is an optional LLM gateway, not a required website host. Because hosted Otari blocks direct browser calls, it should not be confused with a hosting recommendation.
+The challenge does **not** name or mandate a particular website hosting provider. The official rules require a publicly accessible working project, and the Open Agentic Web documentation describes ordinary public HTTPS hosting. Otari is an optional LLM inference gateway, not a website host and not a required hosting provider. The repository's existing deployment target is Cloudflare Pages; that is our chosen compatible static host, not a provider specifically endorsed or mandated by the hackathon.
 
 Haysel's existing target is **Cloudflare Pages**, a suitable static host for the three Vite bundles. The deployment script is guarded and publishes these separate projects:
 - `haysel-market`
@@ -152,7 +152,7 @@ After credentials and projects exist:
 5. Run `npm run check:conformance` and browser smoke tests.
 6. Capture genuine screenshots and record the live demo only after the path works.
 
-## 10. Submission checklist
+## 10. Ownership and third-party licences\n\nThe public Haysel repository was created on 21 December 2026, after the 11 November 2026 submission-period start. Haysel-authored source is licensed under MIT. The vendored nsDeploy browser runtime is from Cognizant AI Lab's nsDeploy repository at pinned commit `58e5f31f1ab279c918cc091f394a479c7703526c`, which supplies an Apache-2.0 licence. Its licence is preserved at [LICENSES/Apache-2.0.txt](../LICENSES/Apache-2.0.txt), and the source/version attribution is in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The root MIT licence applies to Haysel-authored files only; it does not replace the licences of vendored runtime files or npm dependencies. Review dependency licences and retain any required notices before final submission.\n\n## 11. Submission checklist
 
 - [ ] Confirm entrant eligibility and Devpost registration.
 - [ ] Deploy and verify all three public HTTPS URLs.
