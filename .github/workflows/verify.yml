@@ -43,5 +43,5 @@ jobs:
       - name: Run automated tests
         run: npm test
 
-      - name: Build Market, Farm and Haul
+      - name: Build Market, Farm and Haul and verify dist outputs
         run: npm run build

@@ -33,3 +33,5 @@
 
 | D-021 | CI is read-only and requires the committed npm lockfile. | The initial lockfile bootstrap is complete; ongoing workflow runs verify it and use `npm ci` without write permissions. |
 | D-022 | Run `npm audit --audit-level=high` in CI. | High and critical advisory findings must be visible before release; do not silently bypass dependency security review. |
+
+| D-023 | Add a post-build integrity check with gzip budgets for each static site. | Source-level checks cannot prove the correct runtime, bridge and static files were copied into the production bundles. Check actual dist artefacts and keep browser assets within measured size limits. |

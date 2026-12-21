@@ -54,7 +54,7 @@ npm run test
 npm run build
 ```
 
-The committed `package-lock.json` pins the complete workspace dependency tree for repeatable `npm ci` installations. GitHub Actions runs manifest checks, dependency audit, automated tests and all three production builds on development and release branches. The committed `package-lock.json` pins the complete workspace dependency tree for repeatable `npm ci` installations. GitHub Actions runs manifest checks, dependency audit, automated tests and all three production builds on development and release branches. The build downloads the official nsDeploy browser runtime from a pinned upstream commit into each site's `public/runtime/` folder. The vendor script verifies each Git blob SHA-1 before writing; the runtime files are not patched. A network connection is required on first build. The three sites are independent Vite builds and produce `sites/<site>/dist/`.
+The committed `package-lock.json` pins the complete workspace dependency tree for repeatable `npm ci` installations. GitHub Actions runs manifest checks, dependency audit, automated tests and all three production builds on development and release branches. The build-output integrity check verifies that each generated `dist` includes its manifests, bridges, data, redirects and all 38 pinned runtime files, and enforces gzip bundle budgets. The build downloads the official nsDeploy browser runtime from a pinned upstream commit into each site's `public/runtime/` folder. The vendor script verifies each Git blob SHA-1 before writing; the runtime files are not patched. A network connection is required on first build. The three sites are independent Vite builds and produce `sites/<site>/dist/`.
 
 For a quick local preview:
 
