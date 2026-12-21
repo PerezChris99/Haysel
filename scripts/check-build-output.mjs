@@ -70,10 +70,23 @@ for(const site of sites){
     problems.push(`${site}: manifest network entry is invalid in dist`);
   }
 
+  if(site==="market"){
+    check(await exists(join(publicDir,"demo/market-fixtures.json")),"market: dist is missing its local guided-demo fixture");
+    const bridge=await readJson(join(publicDir,"bridge/agent-manifest.json"),"market dist bridge manifest");
+    check(!bridge?.actions,"market: dist bridge must not share buyer write actions");
+  }else{
+    const cataloguePath=site==="farm"?"peer-data/lots.json":"peer-data/trucks.json";
+    await readJson(join(publicDir,cataloguePath),`${site} dist peer catalogue`);
+    check(!(await readFile(join(publicDir,"_headers"),"utf8")).includes("X-Frame-Options: DENY"),`${site}: X-Frame-Options DENY would block the remote bridge`);
+    const bridge=await readJson(join(publicDir,"bridge/agent-manifest.json"),`${site} dist bridge manifest`);
+    check(bridge?.actions?.module==="./bridge-actions.js",`${site}: dist bridge manifest does not point to bridge-actions.js`);
+    check(await exists(join(publicDir,"bridge/bridge-actions.js")), `${site}: dist bridge action module is missing`);
+  }
+
   const indexHtml=await readFile(join(publicDir,"index.html"),"utf8");
   check(indexHtml.includes('/favicon.svg'),`${site}: built index.html does not reference its browser-tab favicon`);
-  check(await exists(join(publicDir,"favicon.svg")),`${site}: built favicon.svg is missing`);
-  check(await exists(join(publicDir,"logo.svg")),`${site}: built logo.svg is missing`);
+  check(await exists(join(publicDir,"favicon.svg")), `${site}: built favicon.svg is missing`);
+  check(await exists(join(publicDir,"logo.svg")), `${site}: built logo.svg is missing`);
 
   for(const [path] of runtimeLock.files){
     check(await exists(join(publicDir,"runtime",path)),`${site}: dist is missing vendored runtime file runtime/${path}`);
