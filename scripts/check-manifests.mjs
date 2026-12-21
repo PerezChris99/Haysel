@@ -91,7 +91,10 @@ for(const peer of peers){
   check(marketHeaders.includes("frame-src")&&marketHeaders.includes(peer.origin),`market: CSP frame-src does not allow peer bridge origin ${peer.origin}`);
 }
 const rootPackage=json(await read("package.json"),"package.json");
+const lockfile=json(await read("package-lock.json"),"package-lock.json");
 check(rootPackage?.workspaces?.length===3,"root package must declare three site workspaces");
+check(lockfile?.lockfileVersion===3,"package-lock.json must use npm lockfile version 3");
+check(JSON.stringify(lockfile?.packages?.[""]?.workspaces||[])===JSON.stringify(rootPackage?.workspaces||[]),"package-lock.json workspaces must match package.json");
 for(const site of sites)check(await exists(`sites/${site}/index.html`),`${site}: Vite entry index.html missing`);
 const walk=async dir=>{for(const item of await readdir(resolve(root,dir),{withFileTypes:true})){const path=`${dir}/${item.name}`;if(item.isDirectory())await walk(path);else if(/\.(ts|tsx)$/.test(item.name))errors.push(`TypeScript is excluded by the project contract: ${path}`);}};
 await walk("sites");

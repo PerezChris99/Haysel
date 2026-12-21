@@ -30,3 +30,6 @@
 | D-019 | Pin GitHub Actions dependencies to full commit SHAs. | Avoids mutable tag references in the verification pipeline; the pinned releases support the current Node 24 runner. |
 
 | D-020 | Commit the first generated npm workspace lockfile from the `perez` verification workflow only when it is missing. | The workflow uses `contents: write` only to bootstrap the lockfile on the development branch; it checks whether the file is already tracked and pushes a single bot commit with `[skip ci]`. All subsequent builds use `npm ci` against the committed lock. The workflow ignores lockfile-only pushes to avoid loops. |
+
+| D-021 | CI is read-only and requires the committed npm lockfile. | The initial lockfile bootstrap is complete; ongoing workflow runs verify it and use `npm ci` without write permissions. |
+| D-022 | Run `npm audit --audit-level=high` in CI. | High and critical advisory findings must be visible before release; do not silently bypass dependency security review. |

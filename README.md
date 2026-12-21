@@ -48,7 +48,7 @@ The committed sample lots and trucks are demonstration fixtures. When served as 
 Requires Node.js 22 or newer.
 
 ```bash
-npm install
+npm ci
 npm run check:manifests
 npm run test
 npm run build
