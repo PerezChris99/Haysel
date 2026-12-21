@@ -116,7 +116,7 @@ A good-looking chatbot is not enough. The strongest story is **Ugandan businesse
 
 1. **Pass Stage 1 first.** Deploy the three sites, run the pinned official checker, fix every FAIL/DOWN and material REVIEW, and retain evidence.
 2. **Show genuine peer activity.** In Market, show the named consent prompts, actual Farm/Haul network loads, action traces and returned facts. Do not present the local sample fallback as live peer data.
-3. **Make the Ugandan impact concrete.** Interview a few farmers, produce buyers, cooperatives or transporters with permission. Ask how they find offers, compare prices and arrange transport. Include only real observations and identify them as interviews.
+3. **Make the Ugandan impact concrete.** Conduct a small number of permissioned interviews with farmers, produce buyers, cooperatives or transporters. Use the neutral questions and evidence template in [field-validation.md](field-validation.md). Report the actual number and roles interviewed, summarize repeated pain points, and include quotations only with explicit permission. Do not imply the small sample is representative.
 4. **Show the local details.** Use Kampala, Masindi/Kiryandongo, maize/beans, tonnes and UGX. Clearly mark fixtures as synthetic so judges can distinguish the scenario from real business data.
 5. **Use every evidence format.** Provide the description, genuine product screenshots and public YouTube walkthrough under two minutes, in the entrant's own voice.
 6. **Share the reusable preflight tool.** It is an additional community contribution, but explain that the official checker is the Stage 1 authority.

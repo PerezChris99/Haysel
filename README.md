@@ -89,6 +89,7 @@ Commit and push to `perez`, merge into `main` using a merge commit, then fast-fo
 
 - [Architecture](docs/architecture.md)
 - [Uganda context and evidence](docs/uganda-context.md)
+- [Field validation and permissioned interview guide](docs/field-validation.md)
 - [Hackathon requirements and judging strategy](docs/hackathon-guide.md)
 - [Submission description](docs/submission-description.md)
 - [Video demo script](docs/demo-script.md)
