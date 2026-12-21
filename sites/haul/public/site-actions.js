@@ -6,7 +6,7 @@ const DEMO_TRUCKS=[
 ];
 const copy=value=>JSON.parse(JSON.stringify(value));
 const makeId=prefix=>`${prefix}-${globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
-function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.trucks)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version)&&parsed.idempotency)return parsed;}catch{}return{version:0,trucks:copy(DEMO_TRUCKS),receipts:[],idempotency:{}}}
+function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.trucks)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version)&&parsed.idempotency)return parsed;}catch{}return{version:0,trucks:copy(DEMO_TRUCKS),receipts:[],idempotency:{}};}
 function saveStore(s){localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
 function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200;}
 function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
@@ -16,24 +16,26 @@ export const HaulOperations={
  async reserveTruck(args,{requestId,callerOrigin}={}){
   if(callerOrigin&&callerOrigin!==MARKET_ORIGIN)return{ok:false,code:"CALLER_NOT_ALLOWED",reason:"This haulage action is not available to the calling origin."};
   if(!validRequestId(requestId))return{ok:false,code:"REQUEST_ID_REQUIRED",reason:"A stable action request ID is required."};
-  if(typeof args.truckId!=="string"||typeof args.buyerRef!=="string"||!Number.isInteger(args.expectedVersion)||!Number.isFinite(args.expectedPricePerTrip))return{ok:false,code:"INVALID_INPUT",reason:"The reservation input is incomplete."};
+  if(typeof args.truckId!=="string"||typeof args.buyerRef!=="string"||!Number.isInteger(args.expectedVersion)||!Number.isFinite(args.expectedPricePerTrip)||!Number.isFinite(args.quantityTonnes))return{ok:false,code:"INVALID_INPUT",reason:"The reservation input is incomplete."};
+  if(args.quantityTonnes<0.1||args.quantityTonnes>100)return{ok:false,code:"INVALID_QUANTITY",reason:"The shipment quantity must be between 0.1 and 100 tonnes."};
   if(args.buyerRef.length<3||args.buyerRef.length>80||/[@+()]/.test(args.buyerRef))return{ok:false,code:"INVALID_BUYER_REFERENCE",reason:"Use a short non-personal buyer reference; do not send contact details."};
   return withLock(async()=>{
-   const s=readStore();const fingerprint=argsKey(args);const previous=s.idempotency[requestId];
+   const s=readStore(),fingerprint=argsKey(args),previous=s.idempotency[requestId];
    if(previous){if(previous.fingerprint!==fingerprint)return{ok:false,code:"REQUEST_ID_REUSE_MISMATCH",reason:"This request ID was already used with different truck details."};return copy(previous.result);}
    if(args.expectedVersion!==s.version)return{ok:false,code:"STALE_FLEET",reason:"The fleet catalogue changed after it was read. Read the current quote before proposing another reservation.",version:s.version};
    const truck=s.trucks.find(t=>t.id===args.truckId);
    if(!truck)return{ok:false,code:"TRUCK_NOT_FOUND",reason:"That truck does not exist in the fleet catalogue."};
    if(truck.status!=="available")return{ok:false,code:"TRUCK_UNAVAILABLE",reason:"That truck is no longer available."};
    if(truck.pricePerTrip!==args.expectedPricePerTrip)return{ok:false,code:"PRICE_CHANGED",reason:"The trip quote changed. Read the current fleet and ask the visitor to review the updated total."};
+   if(args.quantityTonnes>truck.capacityTonnes+1e-9)return{ok:false,code:"LOAD_EXCEEDS_CAPACITY",reason:`This truck is limited to ${truck.capacityTonnes} tonnes.`};
    truck.status="reserved";truck.reservedFor=args.buyerRef;s.version+=1;
-   const reservation={receiptId:makeId("HAUL"),truckId:truck.id,buyerRef:args.buyerRef,capacityTonnes:truck.capacityTonnes,pricePerTrip:truck.pricePerTrip,origin:truck.origin,destination:truck.destination,status:"reserved_on_this_browser_origin",reservedAt:new Date().toISOString()};
+   const reservation={receiptId:makeId("HAUL"),truckId:truck.id,buyerRef:args.buyerRef,quantityTonnes:args.quantityTonnes,capacityTonnes:truck.capacityTonnes,pricePerTrip:truck.pricePerTrip,origin:truck.origin,destination:truck.destination,status:"reserved_on_this_browser_origin",reservedAt:new Date().toISOString()};
    const result={ok:true,reservation,version:s.version,scope:"browser-local-demo"};
    s.receipts.unshift(reservation);s.idempotency[requestId]={fingerprint,result};saveStore(s);return copy(result);
   });
  }
 };
 export function registerActions(actions){
- actions.register({name:"quote_truck",description:"Read available trucks for an exact origin, destination, requested capacity and latest delivery date. Returns trip prices, capacities, dates and fleet version. Call it before discussing a quote and again before reservation. This is browser-local demonstration fleet data, not a live dispatch system.",effect:"read",availability:"bridge",callerOrigins:[MARKET_ORIGIN],inputSchema:{type:"object",additionalProperties:false,properties:{origin:{type:"string",maxLength:80},destination:{type:"string",maxLength:80},minCapacity:{type:"number",minimum:0,maximum:1000},availableBy:{type:"string",format:"date"}}},execute:args=>HaulOperations.quoteTruck(args)});
- actions.register({name:"reserve_truck",description:"Request a truck reservation after the visitor has reviewed and confirmed the exact vehicle, capacity, origin, destination and trip price. Read quote_truck in the same turn first and pass its current version and price. The owner-origin runtime shows its confirmation dialog. Returns a haulage receipt; an unknown outcome must not be retried. The sample implementation stores browser-local demo state only.",effect:"irreversible",availability:"bridge",callerOrigins:[MARKET_ORIGIN],inputSchema:{type:"object",additionalProperties:false,required:["truckId","buyerRef","expectedVersion","expectedPricePerTrip"],properties:{truckId:{type:"string",minLength:1,maxLength:60},buyerRef:{type:"string",minLength:3,maxLength:80},expectedVersion:{type:"integer",minimum:0},expectedPricePerTrip:{type:"number",minimum:1}}},execute:(args,context)=>HaulOperations.reserveTruck(args,context)});
+ actions.register({name:"quote_truck",description:"Read available trucks for an exact origin, destination, requested capacity and latest delivery date. Returns trip prices, capacities, dates and fleet version. Call before discussing a quote and again before reservation. This is browser-local demonstration fleet data, not a live dispatch system.",effect:"read",availability:"bridge",callerOrigins:[MARKET_ORIGIN],inputSchema:{type:"object",additionalProperties:false,properties:{origin:{type:"string",maxLength:80},destination:{type:"string",maxLength:80},minCapacity:{type:"number",minimum:0,maximum:1000},availableBy:{type:"string",format:"date"}}},execute:args=>HaulOperations.quoteTruck(args)});
+ actions.register({name:"reserve_truck",description:"Reserve a selected available truck for the exact requested shipment quantity after the visitor has reviewed and confirmed its ID, route, capacity and trip price. Read quote_truck in the same turn first and pass its latest version and quote. The owner-origin runtime shows its confirmation dialog. Returns a haul receipt with the exact load quantity. Unknown outcomes must not be retried automatically. This is browser-local demo state only.",effect:"irreversible",availability:"bridge",callerOrigins:[MARKET_ORIGIN],inputSchema:{type:"object",additionalProperties:false,required:["truckId","buyerRef","quantityTonnes","expectedVersion","expectedPricePerTrip"],properties:{truckId:{type:"string",minLength:1,maxLength:60},buyerRef:{type:"string",minLength:3,maxLength:80},quantityTonnes:{type:"number",minimum:0.1,maximum:100},expectedVersion:{type:"integer",minimum:0},expectedPricePerTrip:{type:"number",minimum:1}}},execute:(args,context)=>HaulOperations.reserveTruck(args,context)});
 }
