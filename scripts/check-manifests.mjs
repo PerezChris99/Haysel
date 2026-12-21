@@ -64,7 +64,7 @@ for(const site of sites){
   check(Array.isArray(discovery?.imports),`${site}: discovery imports must be an array`);
   check(links?.version===1&&links.networks&&typeof links.networks==="object",`${site}: links.json shape is invalid`);
   const redirects=await read(`${pub}/_redirects`);
-  check(redirects.split("\\n").some(line=>line.trim()==="/* /index.html 200"),`${site}: static SPA fallback to index.html is missing`);
+  check(redirects.split(/\r?\n/).some(line=>line.trim()==="/* /index.html 200"),`${site}: static SPA fallback to index.html is missing`);
   const headers=await read(`${pub}/_headers`);
   for(const header of ["X-Content-Type-Options","Referrer-Policy","Strict-Transport-Security","Content-Security-Policy","Permissions-Policy","Access-Control-Allow-Origin"]){
     check(headers.includes(header),`${site}: missing required header ${header}`);
