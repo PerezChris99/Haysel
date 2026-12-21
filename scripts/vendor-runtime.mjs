@@ -40,7 +40,7 @@ function resolveInside(directory, relative) {
 }
 
 function gitBlobSha(bytes) {
-  const header = Buffer.from(`blob ${bytes.length}\\0`);
+  const header = Buffer.from(`blob ${bytes.length}\0`);
   return createHash("sha1").update(header).update(bytes).digest("hex");
 }
 
