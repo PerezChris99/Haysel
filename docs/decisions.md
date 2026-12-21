@@ -25,3 +25,6 @@
 | D-016 | Use Vite/Rolldown default code splitting instead of legacy Rollup `manualChunks`. | The apps do not require custom chunk groups; avoiding unnecessary bundler overrides keeps the build compatible with current Vite. |
 
 | D-017 | Load the published browser runtime by a Vite-ignored absolute URL from `/runtime/index.js`. | Runtime files are copied as public assets during prebuild; they are not application modules and must not be bundled by Vite. |
+
+| D-018 | Commit the npm workspace lockfile and use `npm ci` in CI. | A reproducible dependency tree must not be regenerated from semver ranges on every validation run. The current workflow uploads the generated lockfile temporarily so it can be committed. |
+| D-019 | Pin GitHub Actions dependencies to full commit SHAs. | Avoids mutable tag references in the verification pipeline; the pinned releases support the current Node 24 runner. |
