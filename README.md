@@ -74,9 +74,7 @@ The root build verifies the manifest, builds all three apps, checks output direc
 
 Haysel is prepared for **Git-connected Cloudflare Pages projects**. Cloudflare's Git integration provides preview deployments for `perez` and production deployments from `main`. Do not start with Direct Upload: Cloudflare does not allow a Direct Upload project to be converted to Git integration later.
 
-See [Cloudflare Pages deployment steps](docs/deployment.md). A private [Haysel Cloudflare Pages ChatGPT plugin](https://chatgpt.com/plugins/plugins_6b293f2c2d4081918396ff6f921cb451) has also been created to connect to Cloudflare's official API MCP server after the account owner authorises OAuth.
-
-The project setup still requires the Cloudflare account owner to connect the GitHub App to the `PerezChris99/Haysel` repository. No project creation or public deployment is claimed yet.
+See [Cloudflare Pages deployment steps](docs/deployment.md) for the manual Cloudflare Dashboard setup. No ChatGPT plugin or Cloudflare API token is required for Git-connected deployments. The account owner must authorise Cloudflare's GitHub App for the `PerezChris99/Haysel` repository. No Pages project creation or public deployment is claimed yet.
 
 ## Repository workflow
 
@@ -95,7 +93,6 @@ Commit and push to `perez`, merge into `main` using a merge commit, then fast-fo
 - [Submission description](docs/submission-description.md)
 - [Video demo script](docs/demo-script.md)
 - [Cloudflare Pages deployment](docs/deployment.md)
-- [Cloudflare MCP connection](docs/cloudflare-mcp.md)
 - [Conformance procedure](docs/conformance.md)
 - [Manual CI policy](docs/ci-policy.md)
 - [Reusable agent-site preflight](docs/agentic-site-preflight.md)
