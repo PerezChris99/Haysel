@@ -63,6 +63,21 @@ npm run build:market
 npm --prefix sites/market run preview -- --host 0.0.0.0
 ```
 
+
+## Cloudflare Pages preview deployment
+
+After the local checks pass and the three Cloudflare Pages projects have been created, publish preview builds from the development branch:
+
+```bash
+export CLOUDFLARE_API_TOKEN="..."
+export CLOUDFLARE_ACCOUNT_ID="..."
+npm run deploy:pages
+```
+
+The guarded deploy script rebuilds all three workspaces and publishes the `perez` branch to the existing projects `haysel-market`, `haysel-farm` and `haysel-haul`. Nothing is uploaded when the script is run without `--deploy`. Set `CLOUDFLARE_PAGES_BRANCH` to choose a different branch. Do not put credentials in repository files.
+
+Create the Pages projects and configure the account/token outside this repository first. The script does not create hosting projects, domains or DNS records.
+
 ## Repository workflow
 
 | Branch | Purpose |
