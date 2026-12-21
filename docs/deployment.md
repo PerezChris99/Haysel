@@ -1,105 +1,180 @@
-# Deployment preparation — Cloudflare Pages
+# Cloudflare Pages deployment — Haysel's Git-connected setup
 
-## Hosting provider
+This is the recommended first deployment path. It connects each Cloudflare Pages project directly to the GitHub repository so preview and production builds follow the `perez` → `main` release workflow.
 
-The Open Agentic Web Challenge does **not** specify a mandatory or preferred website host. Its requirements are public HTTPS access and a browser-working open agentic website. The official Open Agentic Web documentation describes ordinary web hosting and compatibility with existing HTTPS infrastructure.
+## Why Git integration
 
-Haysel's repository already contains a Cloudflare Pages static deployment script and its CSP/CORS/peer URLs are configured for three `*.pages.dev` origins. This guide therefore prepares the existing Cloudflare Pages target. Cloudflare is the repository's selected host, **not a host specifically recommended or required by the hackathon**.
+The hackathon requires a publicly accessible, working HTTPS site; it does not mandate Cloudflare. Haysel already uses Cloudflare-specific response headers, peer origins and a three-site static setup, so Cloudflare Pages is the natural fit.
 
-Otari is an optional inference gateway, not a website hosting service. The hosted Otari endpoint blocks direct browser requests; Haysel's static browser network is now configured for browser-compatible OpenAI-style inference and visitor BYOK.
+Use Git integration when creating the projects. Cloudflare says a Direct Upload project cannot later be converted to Git integration. Git integration is better for Haysel because it can publish branch previews and production deployments from the configured release branch.
 
-## Three static projects
+Official guidance: [Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/), [monorepos](https://developers.cloudflare.com/pages/configuration/monorepos/), [build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/).
 
-Create these Cloudflare Pages projects in the same Cloudflare account:
+## Three projects, one repository
 
-| Pages project | Site bundle | Expected public URL |
-|---|---|---|
-| `haysel-market` | `sites/market/dist` | `https://haysel-market.pages.dev` |
-| `haysel-farm` | `sites/farm/dist` | `https://haysel-farm.pages.dev` |
-| `haysel-haul` | `sites/haul/dist` | `https://haysel-haul.pages.dev` |
+All three Pages projects use the same GitHub repository: [PerezChris99/Haysel](https://github.com/PerezChris99/Haysel).
 
-Set the production branch to `main` for each Pages project. The repository deploy script uploads already-built static bundles; it does not invoke a remote framework build.
+| Project name | Production branch | Repository root | Build output directory | Expected public URL |
+|---|---|---|---|---|
+| `haysel-market` | `main` | repository root | `sites/market/dist` | `https://haysel-market.pages.dev` |
+| `haysel-farm` | `main` | repository root | `sites/farm/dist` | `https://haysel-farm.pages.dev` |
+| `haysel-haul` | `main` | repository root | `sites/haul/dist` | `https://haysel-haul.pages.dev` |
 
-The three project names and domains must exist before publishing. The script does not create Pages projects, configure DNS, register domains, or modify account settings.
-
-## Credentials
-
-Create a Cloudflare API token limited to the account that owns the Pages projects and with the Cloudflare Pages edit permission needed by Wrangler. Obtain the account ID from the Cloudflare dashboard.
-
-Set credentials only in the local shell/environment. Never add them to `.env`, repository secrets, source files, screenshots or the public Devpost description.
-
-PowerShell:
-
-```powershell
-$env:CLOUDFLARE_API_TOKEN = "your-token"
-$env:CLOUDFLARE_ACCOUNT_ID = "your-account-id"
-```
-
-Bash:
+Use the following build command for each of the three projects:
 
 ```bash
-export CLOUDFLARE_API_TOKEN="your-token"
-export CLOUDFLARE_ACCOUNT_ID="your-account-id"
+npm ci --no-audit --no-fund && npm audit --audit-level=high && npm run check:manifests && npm run check:agentic-sites && npm test && npm run build
 ```
 
-## Preview deploy from perez
+The build is intentionally run at the repository root. The workspace lockfile, shared UI components and release checks live there. Do not set the root directory to `sites/market`, `sites/farm` or `sites/haul`; those paths would hide the shared root dependencies and build scripts. Only the output directory changes per project.
 
-Check out `perez`, install dependencies and run the local gates:
+The root `.nvmrc` file pins Node.js to `22.23.4`. Leave build watch-path filters unset during initial setup so shared components, manifests, tests, scripts and the root lockfile all trigger builds.
 
-```bash
-git switch perez
-npm ci
-npm audit --audit-level=high
-npm run check:manifests
-npm run check:agentic-sites
-npm test
-npm run build
+The same full build runs for each project. This uses extra build minutes but ensures each published site is built only after all three applications and their shared assets pass the same checks.
+
+## Before you start
+
+You need:
+
+- A Cloudflare account.
+- Access to the GitHub account that owns `PerezChris99/Haysel`.
+- Permission to install Cloudflare's Workers & Pages GitHub App for this repository.
+- The ability to authorise Cloudflare OAuth for the private Haysel Cloudflare Pages ChatGPT plugin.
+
+No Cloudflare API key or GitHub personal access token needs to be pasted into ChatGPT.
+
+## Step 1 — Open Cloudflare
+
+1. Open the [Cloudflare Dashboard](https://dash.cloudflare.com/).
+2. Sign in or create a Cloudflare account.
+3. Select the account where Haysel should be hosted.
+4. Open **Workers & Pages**.
+5. Click **Create application**.
+6. Choose **Pages**.
+7. Choose **Import an existing Git repository**.
+
+Do not choose Direct Upload for the initial projects. Direct Upload and Git integration are different project creation paths, and Cloudflare does not let you convert a Direct Upload project to Git integration later.
+
+## Step 2 — Connect GitHub
+
+1. Choose **GitHub** as the Git provider.
+2. If prompted, click **Install and Authorize** for the Cloudflare Workers & Pages GitHub App.
+3. Sign in to the GitHub account `PerezChris99`.
+4. Grant Cloudflare access to the `Haysel` repository. Choose repository-only access if the permission screen offers that choice.
+5. Return to Cloudflare and select `PerezChris99/Haysel`.
+
+This permission is separate from Cloudflare OAuth for the ChatGPT plugin. Both are needed for fully automated Git-connected deployment and Cloudflare API management.
+
+## Step 3 — Create Haysel Market
+
+Use these settings:
+
+| Cloudflare setting | Value |
+|---|---|
+| Project name | `haysel-market` |
+| Production branch | `main` |
+| Framework preset | None / no framework preset |
+| Build command | The full root build command above |
+| Build output directory | `sites/market/dist` |
+| Root directory (advanced) | Repository root / leave the root setting blank |
+| Node.js version | `22.23.4` from the root `.nvmrc` |
+
+Keep Preview deployments enabled for custom branches, including `perez`.
+
+Click **Save and Deploy**. Cloudflare will clone the repository, run the command, build Market/Farm/Haul, and publish only `sites/market/dist` for this project.
+
+## Step 4 — Create Haysel Farm
+
+Repeat **Workers & Pages → Create application → Pages → Import an existing Git repository**. Select the same `PerezChris99/Haysel` repository.
+
+Use:
+
+| Cloudflare setting | Value |
+|---|---|
+| Project name | `haysel-farm` |
+| Production branch | `main` |
+| Framework preset | None / no framework preset |
+| Build command | The same full root build command |
+| Build output directory | `sites/farm/dist` |
+| Root directory (advanced) | Repository root / leave the root setting blank |
+| Node.js version | `22.23.4` from the root `.nvmrc` |
+
+Keep Preview deployments enabled for `perez`, then click **Save and Deploy**.
+
+## Step 5 — Create Haysel Haul
+
+Repeat the Git import again using:
+
+| Cloudflare setting | Value |
+|---|---|
+| Project name | `haysel-haul` |
+| Production branch | `main` |
+| Framework preset | None / no framework preset |
+| Build command | The same full root build command |
+| Build output directory | `sites/haul/dist` |
+| Root directory (advanced) | Repository root / leave the root setting blank |
+| Node.js version | `22.23.4` from the root `.nvmrc` |
+
+Keep Preview deployments enabled for `perez`, then click **Save and Deploy**.
+
+## How automatic deployments will work
+
+The branch flow will be:
+
+1. Commit and push a change to `perez`.
+2. Cloudflare Pages builds preview deployments for the three sites from `perez`.
+3. Review the preview sites.
+4. Open a pull request from `perez` to `main` and merge it.
+5. Cloudflare Pages builds production deployments from `main`.
+6. Fast-forward `perez` to the merged `main` head so the branch heads stay identical.
+
+Cloudflare Pages performs these builds itself. They are not GitHub Actions workflows. Removing GitHub Actions to preserve the exhausted Actions quota does not prevent Pages from building deployments after Git pushes.
+
+## Optional — manage Cloudflare from ChatGPT using MCP
+
+A private ChatGPT plugin named **Haysel Cloudflare Pages** has already been created. It connects to Cloudflare's official API MCP endpoint:
+
+```text
+https://mcp.cloudflare.com/mcp
 ```
 
-Publish the preview:
+To connect it:
 
-```bash
-./scripts/deploy.sh --deploy
-```
+1. Open [Haysel Cloudflare Pages](https://chatgpt.com/plugins/plugins_6b293f2c2d4081918396ff6f921cb451).
+2. Add or enable the private plugin when prompted.
+3. Choose **Connect** / **Sign in to Cloudflare**.
+4. Complete the official Cloudflare OAuth screen.
+5. Select the Cloudflare account where Haysel should live.
+6. Grant the Pages read/write permissions needed to manage Pages projects and deployments. Do not grant unrelated DNS, Workers, billing or account-administration permissions for this task.
+7. Return to this conversation and ask to inspect the Cloudflare Pages account.
 
-The script defaults to branch label `perez` and refuses to deploy if the checked-out Git branch does not match the label.
+The plugin does not embed a Cloudflare API token. Credentials remain with Cloudflare. The account owner must authorise OAuth, and the GitHub App must separately be allowed to access the Haysel repository.
 
-## Production deploy from main
+Once connected, I can use Cloudflare's official API MCP to inspect the account, list and configure the Pages projects, and inspect deployment status. A successful API response does not prove a site is live; the public sites still need browser and conformance testing.
 
-Only deploy production after the release PR from `perez` has been merged and both branch heads have been synchronised.
+See [the MCP setup notes](cloudflare-mcp.md) and [Cloudflare's official MCP documentation](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/).
 
-Bash:
+## After the first deployments
 
-```bash
-git switch main
-git pull --ff-only origin main
-export CLOUDFLARE_PAGES_BRANCH=main
-./scripts/deploy.sh --deploy
-```
+Do not treat a successful project creation or build log as hackathon readiness. Verify:
 
-PowerShell:
+1. Each public URL opens over HTTPS.
+2. Each site's `agent-manifest.json`, network JSON, `links.json` and `/.well-known/nsdeploy.json` load correctly.
+3. Runtime JavaScript, images, action bridges, 404 page, response headers and SPA route fallback work.
+4. Market can read Farm and Haul public data cross-origin.
+5. Run `npm run check:conformance` against all three live URLs. This runs the pinned official Cognizant Stage 1 checker, including Farm/Haul checks using Market's origin.
+6. Use a fresh browser profile to test real BYOK inference, peer-consent prompts, peer execution and honest failure/decline handling.
+7. Run Lighthouse or equivalent mobile, accessibility and performance checks.
+8. Keep all three sites public and unrestricted during judging.
 
-```powershell
-git switch main
-git pull --ff-only origin main
-$env:CLOUDFLARE_PAGES_BRANCH = "main"
-./scripts/deploy.sh --deploy
-```
+## Manual fallback
 
-The deploy script independently runs dependency audit, manifest checks, the local agent-site preflight, automated tests and the three-site production build/output verification before uploading. If any gate fails, it stops before publishing. The branch-identity guard prevents publishing uncommitted or different-branch content under the wrong branch alias.
+The repository includes a guarded Wrangler script for manual publishing from a local checkout. It is a fallback only. Use it after the Git-connected Pages projects exist and the complete manual release checks pass. Do not create Direct Upload projects as the initial deployment route.
 
-## Post-deploy acceptance checks
+## Current status
 
-Do not treat a successful Wrangler upload as hackathon eligibility. After all three projects are live:
-
-1. Open each public URL over HTTPS.
-2. Fetch each site's `agent-manifest.json`, network JSON and `links.json`.
-3. Confirm the runtime JavaScript, images, bridge files, 404, headers and SPA route fallback are served correctly.
-4. Run `npm run check:conformance` against all three live URLs. The command is pinned to the official Cognizant Stage 1 checker and checks Farm/Haul CORS for Market's origin.
-5. Use a fresh browser profile to test the actual BYOK inference request, Market peer consent, peer network execution, owner-origin actions and visible error/decline outcomes.
-6. Run Lighthouse or equivalent accessibility/performance testing on all three public sites.
-7. Keep the URLs accessible without payment or login through the end of judging (18 January 2027).
-
-## Current deployment status
-
-Cloudflare Pages was selected by the repository configuration, but the three Pages projects and deploy credentials were not available in this execution. No Cloudflare upload or public conformance result is claimed. The host-specific scripts, project naming, branch guard and step-by-step release instructions are prepared; account setup and actual publishing remain environment-dependent.
+- Private Haysel Cloudflare Pages ChatGPT plugin: **created**.
+- Cloudflare OAuth: **awaiting account-owner authorisation**.
+- Cloudflare GitHub App repository access: **awaiting authorisation**.
+- Three Git-connected Pages projects: **not yet created**.
+- Public deployments and official Stage 1 checks: **not yet performed**.

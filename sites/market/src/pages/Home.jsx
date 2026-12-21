@@ -19,11 +19,30 @@ export default function Home(){
       </div>
     </ParallaxHero>
 
+    <section id="uganda-context" className="section" style={{paddingTop:28}}>
+      <div className="container">
+        <div className="panel" style={{padding:28}}>
+          <span className="kicker">Built in Uganda · Uganda-first use case</span>
+          <div className="grid-2" style={{alignItems:"center",gap:28}}>
+            <div>
+              <h2 style={{fontSize:"clamp(1.8rem,3.5vw,2.7rem)",letterSpacing:"-.05em",lineHeight:1.05,margin:"10px 0 14px"}}>Masindi and Kiryandongo to Kampala.</h2>
+              <p className="lead" style={{margin:0}}>The example is deliberately local: a buyer in Kampala compares a farm-published maize or beans lot with a carrier-published truck quote. The businesses keep their own listings, prices and actions; the buyer's browser connects them only with permission.</p>
+            </div>
+            <div style={{display:"grid",gap:12}}>
+              <div className="pill">MASINDI / KIRYANDONGO → KAMPALA</div>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><span className="pill">UGX pricing</span><span className="pill">Tonnes and truck capacity</span><span className="pill">Independent providers</span></div>
+              <p className="muted" style={{fontSize:".83rem",margin:0}}>The locations, lots, vehicles and prices in this walkthrough are fictional demonstration fixtures. They are not live supplier offers or verified route availability.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="how-it-works" className="section">
       <div className="container">
         <div className="section-heading">
           <div><span className="kicker">How it works</span><h2>A harvest deal, coordinated in the open.</h2></div>
-          <p className="lead" style={{maxWidth:420}}>Market discovers two independent peers. Their facts stay with their owners; the buyer sees one comparable offer.</p>
+          <p className="lead" style={{maxWidth:420}}>Market discovers independent Ugandan farm and carrier sites. Their offers stay with their owners; the buyer sees one comparable deal in UGX.</p>
         </div>
         <Grid columns={3}>
           <article className="panel feature-card">
@@ -51,7 +70,7 @@ export default function Home(){
       <div className="container">
         <div className="section-heading">
           <div><span className="kicker">Guided demo · no API key</span><h2>Run the Haysel deal.</h2></div>
-          <p className="lead" style={{maxWidth:410}}>A deterministic walkthrough uses peer data when available and a clearly labelled local snapshot for judge demonstrations when the peers have not yet been deployed.</p>
+          <p className="lead" style={{maxWidth:410}}>A Uganda-first walkthrough uses sample maize/beans lots from Masindi or Kiryandongo, a sample truck route to Kampala, tonnes and UGX. Peer data is attempted first; local fixtures are clearly labelled if the peers are unavailable.</p>
         </div>
         <GuidedDemo/>
       </div>

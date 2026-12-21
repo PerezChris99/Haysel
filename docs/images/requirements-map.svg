@@ -6,7 +6,7 @@
 </style></defs>
 <rect class="bg" width="1200" height="680"/>
 <text x="55" y="58" class="head">Challenge requirement → Haysel proof</text>
-<text x="56" y="88" class="sub">This is a source-level map, not a claim that deployed Stage 1 checks have passed.</text>
+<text x="56" y="88" class="sub">Uganda-first produce-to-market example · source-level map only; hosted Stage 1 checks are pending.</text>
 <text x="70" y="137" class="col">WHAT THE CHALLENGE ASKS FOR</text>
 <text x="636" y="137" class="col">WHERE HAYSEL IMPLEMENTS IT</text>
 <text x="1000" y="137" class="col">EVIDENCE</text>
@@ -32,7 +32,7 @@
 <g>
 <rect x="56" y="416" width="1088" height="72" rx="12" class="card"/>
 <text x="78" y="446" class="req">4 · Website + peer interaction</text><text x="78" y="469" class="detail">Grounded site actions; optional other agent sites</text>
-<text x="637" y="446" class="req">Market delegates to Farm and Haul</text><text x="637" y="469" class="detail">Consent, allowlists and owner-origin action bridges</text>
+<text x="637" y="446" class="req">Market delegates to Ugandan Farm and Haul sites</text><text x="637" y="469" class="detail">UGX offers, local route examples, consent and owner-owned actions</text>
 <rect x="1000" y="436" width="122" height="32" rx="16" class="pending"/><text x="1012" y="457" class="bad">HOSTED TEST</text>
 </g>
 <g>

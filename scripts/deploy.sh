@@ -28,7 +28,8 @@ if [ "$MODE" = "--deploy" ]; then
   fi
 fi
 
-# GitHub Actions is disabled by policy. Run all release gates locally before upload.
+# GitHub Actions is disabled by policy. Install dependencies and run all release gates locally before upload.
+npm ci --no-audit --no-fund
 npm audit --audit-level=high
 npm run check:manifests
 npm run check:agentic-sites

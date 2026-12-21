@@ -33,9 +33,10 @@ export default function Home(){
   <section className="section" id="fleet">
    <div className="container">
     <div className="section-heading">
-     <div><span className="kicker">Published transport catalogue</span><h2>Capacity on the road.</h2></div>
+     <div><span className="kicker">Uganda example · published transport catalogue</span><h2>Sample haulage routes to Kampala.</h2></div>
      <span className="pill">Sample data · UGX</span>
     </div>
+    <div className="notice" style={{marginBottom:18}}>The demonstration includes sample capacity and trip quotes for routes such as Masindi to Kampala. Carriers would publish and control their own route coverage and UGX quotes; these sample values are not live dispatch availability.</div>
     {error&&<div className="notice error" role="alert">We couldn't load the Haul fleet catalogue. The published sample data may be temporarily unavailable. <button className="btn ghost" style={{marginLeft:8}} onClick={()=>setRetry(x=>x+1)}>Retry fleet</button></div>}
     {!data&&!error&&<div className="panel" style={{padding:24}} role="status">Loading the published fleet catalogue…</div>}
     {data&&data.trucks.length===0&&<div className="notice">There are no available sample vehicles in this catalogue right now. Check back after a carrier publishes capacity.</div>}

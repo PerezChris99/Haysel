@@ -9,8 +9,8 @@
   </style>
 </defs>
 <rect class="bg" width="1200" height="760"/>
-<text x="54" y="58" class="title">Haysel · independent agent websites, one buyer journey</text>
-<text x="56" y="88" class="sub">The visitor's browser composes independent networks; each business keeps ownership of its actions.</text>
+<text x="54" y="58" class="title">Haysel · Uganda's open agentic harvest network</text>
+<text x="56" y="88" class="sub">Illustrative Ugandan route: Masindi / Kiryandongo → Kampala · sample prices in UGX.</text>
 
 <rect x="64" y="132" width="290" height="126" rx="18" class="card"/>
 <rect x="64" y="132" width="290" height="10" rx="5" fill="#ffd54f"/>
@@ -39,14 +39,14 @@
 <text x="123" y="470" class="tag">PEER SITE 1</text>
 <text x="123" y="507" class="h">Haysel Farm</text>
 <text x="123" y="536" class="sub">Independent network</text>
-<text x="123" y="560" class="small">Lots · grades · asking prices</text>
+<text x="123" y="560" class="small">Maize / beans · Masindi / Kiryandongo</text>
 
 <rect x="450" y="425" width="300" height="154" rx="18" class="card"/>
 <rect x="450" y="425" width="300" height="9" rx="5" fill="#ffd54f"/>
 <text x="478" y="470" class="tag">PEER SITE 2</text>
 <text x="478" y="507" class="h">Haysel Haul</text>
 <text x="478" y="536" class="sub">Independent network</text>
-<text x="478" y="560" class="small">Truck capacity · route quotes</text>
+<text x="478" y="560" class="small">Truck capacity · Masindi → Kampala</text>
 
 <rect x="805" y="425" width="330" height="154" rx="18" class="card"/>
 <text x="833" y="470" class="tag">REVIEWED OUTPUT</text>
@@ -64,5 +64,5 @@
 <text x="478" y="688" class="small">Owner-origin action bridge: each business confirms its own write</text>
 
 <rect x="64" y="714" width="1070" height="1" fill="#d6deea"/>
-<text x="66" y="740" class="small">Demo boundary: published catalogue fixtures and browser-local receipts are not shared live inventory or real dispatch records.</text>
+<text x="66" y="740" class="small">Uganda demo context only: all lots, routes, vehicles and UGX values are fictional fixtures, not live business offers.</text>
 </svg>

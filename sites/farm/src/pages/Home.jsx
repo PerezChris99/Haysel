@@ -33,9 +33,10 @@ export default function Home(){
   <section className="section" id="lots">
    <div className="container">
     <div className="section-heading">
-     <div><span className="kicker">Published lot catalogue</span><h2>Harvest lots available to compare.</h2></div>
+     <div><span className="kicker">Uganda example · published lot catalogue</span><h2>Sample harvest lots from Ugandan growing areas.</h2></div>
      <span className="pill">Sample data · UGX</span>
     </div>
+    <div className="notice" style={{marginBottom:18}}>This demonstration uses sample maize and beans lots labelled Masindi and Kiryandongo to show how independent farm offers can be published for buyers in Kampala. Values are fixtures, not live stock or actual supplier prices.</div>
     {error&&<div className="notice error" role="alert">We couldn't load the Farm catalogue. The published sample data may be temporarily unavailable. <button className="btn ghost" style={{marginLeft:8}} onClick={()=>setRetry(x=>x+1)}>Retry catalogue</button></div>}
     {!data&&!error&&<div className="panel" style={{padding:24}} role="status">Loading the published lot catalogue…</div>}
     {data&&data.lots.length===0&&<div className="notice">There are no available sample lots in this catalogue right now. Check back after the farm publishes another lot.</div>}
