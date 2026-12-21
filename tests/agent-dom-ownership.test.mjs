@@ -9,7 +9,7 @@ test("shared Farm and Haul agent mounts are exclusively owned by the browser run
   assert.match(source,/const mountRef=useRef\(null\)/);
   assert.match(source,/boot\(mount\)/);
   assert.match(source,/bootPromiseRef\.current/);
-  assert.match(source,/<div ref={mountRef} id={mountId} className="agent-mount" aria-label={title} \/>/);
+  assert.match(source,/<div ref=\{mountRef\} id=\{mountId\} className="agent-mount" aria-label=\{title\}\/\>/);
   assert.doesNotMatch(source,/boot\(\s*`#\$\{mountId\}`\s*\)/);
   assert.ok(source.indexOf("Loading the browser agent")<source.indexOf('className="agent-mount"'),"React loading UI must remain outside the runtime-owned mount");
 });
