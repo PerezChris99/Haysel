@@ -47,7 +47,6 @@ test("farm serializes two reservations that race on the same inventory version",
 
 test("farm refuses an unsafe produce cost before changing stock",async()=>{
  resetStorage();
- const stored=JSON.parse(localStorage.getItem("haysel.farm.action-state.v1")||"null");
  const lot=FarmOperations.listLots().lots[0];
  const state=JSON.parse(localStorage.getItem("haysel.farm.action-state.v1")||"null");
  const seed=state||{version:0,lots:[lot],receipts:[],idempotency:{}};

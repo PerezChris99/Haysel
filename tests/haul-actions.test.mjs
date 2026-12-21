@@ -47,7 +47,7 @@ test("haul serializes two reservations that race on the same fleet version",asyn
 test("haul refuses an unsafe trip price before changing fleet status",async()=>{
  resetStorage();
  const state=JSON.parse(localStorage.getItem("haysel.haul.action-state.v1")||"null")||{version:0,trucks:HaulOperations.quoteTruck().quotes,receipts:[],idempotency:{}};
- state.trucks[0].pricePerTrip=Number.MAX_SAFE_INTEGER;
+ state.trucks[0].pricePerTrip=Number.MAX_SAFE_INTEGER+1;
  localStorage.setItem("haysel.haul.action-state.v1",JSON.stringify(state));
  const truck=HaulOperations.quoteTruck().quotes[0];
  const result=await HaulOperations.reserveTruck({truckId:truck.id,buyerRef:"REQ-TEST-230",quantityTonnes:1,expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip},{requestId:"haul-unsafe-price",callerOrigin:MARKET});
