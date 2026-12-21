@@ -85,14 +85,11 @@ if (links) {
     for (const [alias, value] of Object.entries(bindings || {})) {
       check(typeof value === "string" && value.trim().length > 0, `links.json ${networkName}.${alias} must be a non-empty URL/path string`);
       if (typeof value === "string" && value.trim()) {
-        const isRelative = value.startsWith("./") || value.startsWith("/");
-        if (!isRelative) {
-          try {
-            const url = new URL(value);
-            check(url.protocol === "https:" || url.protocol === "http:", `links.json ${networkName}.${alias} must use HTTP(S)`);
-          } catch {
-            errors.push(`links.json ${networkName}.${alias} is not a valid URL or relative path`);
-          }
+        try {
+          const url = new URL(value, "https://local-agent-site.invalid/");
+          check(url.protocol === "https:" || url.protocol === "http:", `links.json ${networkName}.${alias} must use HTTP(S)`);
+        } catch {
+          errors.push(`links.json ${networkName}.${alias} is not a valid URL or relative path`);
         }
       }
     }
