@@ -1,0 +1,10 @@
+{
+  "publisher":"Haysel Farm",
+  "updatedAt":"2026-12-21T00:00:00.000Z",
+  "catalogueKind":"demonstration-snapshot",
+  "lots":[
+    {"id":"LOT-MAS-001","crop":"maize","quantityTonnes":2.5,"grade":"A","unit":"tonnes","pricePerTonne":1200000,"location":"Masindi","harvestDate":"2027-01-09","status":"available"},
+    {"id":"LOT-KYA-002","crop":"maize","quantityTonnes":4,"grade":"B","unit":"tonnes","pricePerTonne":1100000,"location":"Kiryandongo","harvestDate":"2027-01-10","status":"available"},
+    {"id":"LOT-MAS-003","crop":"beans","quantityTonnes":1.8,"grade":"A","unit":"tonnes","pricePerTonne":2400000,"location":"Masindi","harvestDate":"2027-01-12","status":"available"}
+  ]
+}

@@ -1,0 +1,49 @@
+/*
+  Cache-Control: no-store, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://upload.wikimedia.org; font-src 'self' data:; connect-src 'self' https://hayselfarm.pages.dev https://hayselhaul.pages.dev https://api.openai.com https://openrouter.ai https://api.groq.com https://generativelanguage.googleapis.com https://api.anthropic.com; worker-src 'self' blob:; frame-src 'self' https://hayselfarm.pages.dev https://hayselhaul.pages.dev; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, OPTIONS
+  Access-Control-Allow-Headers: Content-Type
+
+/*.network.json
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, OPTIONS
+  Access-Control-Allow-Headers: Content-Type
+
+/links.json
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, OPTIONS
+  Access-Control-Allow-Headers: Content-Type
+
+/.well-known/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, OPTIONS
+  Access-Control-Allow-Headers: Content-Type
+
+/bridge/action-bridge.html
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://upload.wikimedia.org; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/deployment-version.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/deployment-version.json
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/deployment-refresh.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/site-diagnostics.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,9 @@
+{
+  "publisher":"Haysel Haul",
+  "updatedAt":"2026-12-21T00:00:00.000Z",
+  "catalogueKind":"demonstration-snapshot",
+  "trucks":[
+    {"id":"TRK-MAS-010","capacityTonnes":3,"origin":"Masindi","destination":"Kampala","pricePerTrip":900000,"availableDate":"2027-01-10","status":"available"},
+    {"id":"TRK-KYA-014","capacityTonnes":5,"origin":"Kiryandongo","destination":"Kampala","pricePerTrip":1300000,"availableDate":"2027-01-11","status":"available"}
+  ]
+}

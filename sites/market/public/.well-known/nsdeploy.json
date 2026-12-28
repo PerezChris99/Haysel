@@ -1,0 +1,1 @@
+{"protocol":"nsdeploy-link/v1","site":"haysel_market","exports":[{"network":"haysel_market","front_man":"haysel_buyer","url":"haysel_market"}],"imports":["haysel_farm","haysel_haul"]}

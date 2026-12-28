@@ -1,0 +1,9 @@
+{
+  "networks": [
+    { "name": "haysel_farm" }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
