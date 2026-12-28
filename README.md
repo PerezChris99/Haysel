@@ -42,6 +42,7 @@ The browser is the agent host. The caller's inference configuration remains in t
 
 - **Portable publication:** each site publishes an `agent-manifest.json`, a resolved network JSON file, a `links.json` peer map and discovery metadata.
 - **Two-agent Market network:** `haysel_buyer` coordinates the request and delegates read-only candidate ranking to `haysel_deal_matcher`; the specialist has no write capabilities.
+- **Least-privilege CRUSE context:** only the buyer front agent receives the Market action catalogue in its prompt context; the internal matcher does not opt into CRUSE.
 - **Browser-side composition:** the pinned nsDeploy runtime executes the front agent, its internal specialist and permitted peer networks in the visitor's browser.
 - **Explicit peer consent:** the visitor approves cross-origin discovery and contact.
 - **Provider ownership:** Farm and Haul publish their own facts and retain their own action handlers.
@@ -94,13 +95,15 @@ Start with the [documentation index](docs/README.md) for the architecture, deplo
 
 ## Hosting and release status
 
-The last production application-code release was `10222fd35c75f47a4ada476bf3689437c10729f0` on 21 December 2026. The current production `main` head is `c3be7a5`; PR #16 changed documentation only. The latest integrated development commit is `4e6f9bfa218c2d5bc321d547498bd6b022386df0` (28 December 2026), and all three Cloudflare Pages preview checks passed for that exact commit:
+Production `main` is at `48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e` (28 December 2026), merged through PR #18. All three Cloudflare Pages production checks passed for that exact commit. The release includes the two-agent Market network and Farm/Haul bridge and idempotency hardening.
 
-| Site | Production URL | Development preview check on 28 Dec |
+The latest development candidate, PR #20 head `c852aef85fe9e39523d72cefd0d3548ba88639dd`, also passed all three Cloudflare Pages preview checks on 28 December 2026. It scopes the CRUSE action catalogue to the buyer front agent rather than every internal agent. It was merged into `perez` as `16a07b51e99b756019349d5607694e3d75c4a27a`.
+
+| Site | Production URL | Production check (28 Dec) |
 |---|---|---|
-| Market | [haysel.pages.dev](https://haysel.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Preview-Passed-16866a?style=flat-square" /> |
-| Farm | [hayselfarm.pages.dev](https://hayselfarm.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Preview-Passed-16866a?style=flat-square" /> |
-| Haul | [hayselhaul.pages.dev](https://hayselhaul.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Preview-Passed-16866a?style=flat-square" /> |
+| Market | [haysel.pages.dev](https://haysel.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Production-Passed-16866a?style=flat-square" /> |
+| Farm | [hayselfarm.pages.dev](https://hayselfarm.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Production-Passed-16866a?style=flat-square" /> |
+| Haul | [hayselhaul.pages.dev](https://hayselhaul.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Production-Passed-16866a?style=flat-square" /> |
 
 A successful Pages build verifies the configured build and publication pipeline. It does **not** establish an official Cognizant Stage 1 PASS or prove every live browser workflow, provider request and cross-origin write. Those evidence items are tracked separately in the [known limitations register](docs/engineering/known-limitations.md) and [conformance procedure](docs/operations/conformance.md).
 

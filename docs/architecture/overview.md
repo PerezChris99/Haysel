@@ -14,7 +14,7 @@ The root `shared/` directory contains presentation-only components and styles. I
 
 The official nsDeploy browser runtime is vendored by `scripts/vendor-runtime.mjs` from the pinned commit recorded in `scripts/runtime-lock.json`. The vendor script verifies every Git blob identifier before copying. It does not patch or transpile upstream runtime files.
 
-Each public manifest points at its local network file and `./site-actions.js`. The network file is resolved JSON in the Neuro SAN HOCON-compatible data shape. The published peer graph is explicit and closed by default. Market contains two internal agents: `haysel_buyer` is the front agent, and `haysel_deal_matcher` is a leaf specialist with no write tools. Farm and Haul each publish their own front agent.
+Each public manifest points at its local network file and `./site-actions.js`. The network file is resolved JSON in the Neuro SAN HOCON-compatible data shape. The published peer graph is explicit and closed by default. Market contains two internal agents: `haysel_buyer` is the front agent, and `haysel_deal_matcher` is a leaf specialist with no write tools. Farm and Haul each publish their own front agent. CRUSE is enabled per agent: only the buyer front agent opts into the action-catalogue context; the internal matcher does not receive it.
 
 ## Data flow
 
@@ -26,7 +26,7 @@ Each public manifest points at its local network file and `./site-actions.js`. T
 6. The visitor reviews the action proposal and the destination sites. The owning sites remain responsible for their own write confirmations.
 7. Market records a receipt-backed summary only after the relevant peer receipts have been returned and checked; this is not an atomic distributed transaction.
 
-A peer error, refusal, cancellation or unknown write outcome stops the corresponding workflow. The coordinator must not invent an offer or reinterpret an unknown write as a successful reservation.
+A peer error, refusal, cancellation or unknown write outcome stops the corresponding workflow. The coordinator must not invent an offer or reinterpret an unknown write as a successful reservation. The internal matcher receives no CRUSE action catalogue and has no declared tools; only the buyer front agent is configured to make Market action proposals.
 
 ## Static demo boundary
 

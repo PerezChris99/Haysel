@@ -8,27 +8,27 @@ GitHub Actions workflow files were removed on 21 December 2026 after the account
 
 ## Latest recorded production result
 
-All three Cloudflare Pages production checks completed successfully for commit **`10222fd35c75f47a4ada476bf3689437c10729f0`** on 21 December 2026.
+All three Cloudflare Pages production checks completed successfully for commit **`48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e`** on 28 December 2026.
 
 | Cloudflare Pages project | Result | Recorded completion (UTC) |
 |---|---|---:|
-| `haysel` | Passed | 18:34:58 |
-| `hayselfarm` | Passed | 18:35:25 |
-| `hayselhaul` | Passed | 18:35:52 |
+| `hayselhaul` | Passed | 17:34:05 |
+| `hayselfarm` | Passed | 17:34:36 |
+| `haysel` | Passed | 17:35:03 |
 
 The configured build path includes the repository's manifest and agent-site preflights, Node test suite, site-specific Vite build and published-output integrity checks. The detailed project settings are in [Cloudflare Pages operations](deployment.md).
 
 ## Latest development candidate
 
-All three Cloudflare Pages preview checks completed successfully for the merged development commit **`4e6f9bfa218c2d5bc321d547498bd6b022386df0`** on 28 December 2026.
+All three Cloudflare Pages preview checks completed successfully for PR #20 head **`c852aef85fe9e39523d72cefd0d3548ba88639dd`** on 28 December 2026.
 
 | Cloudflare Pages project | Result | Recorded completion (UTC) |
 |---|---|---:|
-| `haysel` | Passed | 17:25:48 |
-| `hayselfarm` | Passed | 17:26:16 |
-| `hayselhaul` | Passed | 17:26:56 |
+| `haysel` | Passed | 17:39:01 |
+| `hayselfarm` | Passed | 17:39:26 |
+| `hayselhaul` | Passed | 17:40:12 |
 
-This development candidate includes the internal Market deal-matching specialist, action-bridge caller-origin hardening and idempotency regression tests. These are branch-preview results; production `main` was not changed by this merge. The official Stage 1 checker and manual real-browser tests remain outstanding.
+This candidate removes network-wide Market CRUSE activation and opts only the buyer front agent into the action-catalogue context. The internal specialist remains a leaf with no declared tools and does not receive CRUSE context. It also includes the internal Market matcher, action-bridge caller-origin hardening and idempotency regression tests. The official Stage 1 checker and manual real-browser tests remain outstanding.
 
 ## What a green hosted build proves
 
