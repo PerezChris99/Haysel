@@ -95,9 +95,9 @@ Start with the [documentation index](docs/README.md) for the architecture, deplo
 
 ## Hosting and release status
 
-Production `main` is at `48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e` (28 December 2026), merged through PR #18. All three Cloudflare Pages production checks passed for that exact commit. The release includes the two-agent Market network and Farm/Haul bridge and idempotency hardening.
+The latest production application release is `ae296ec4c19f925de25ba03325d8910266fc446c` (28 December 2026). All three Cloudflare Pages production checks passed for that exact commit. It includes the two-agent Market network, owner-origin bridge and idempotency hardening, and per-agent CRUSE isolation for the read-only matcher.
 
-The latest development candidate, PR #20 head `c852aef85fe9e39523d72cefd0d3548ba88639dd`, also passed all three Cloudflare Pages preview checks on 28 December 2026. It scopes the CRUSE action catalogue to the buyer front agent rather than every internal agent. It was merged into `perez` as `16a07b51e99b756019349d5607694e3d75c4a27a`.
+Release PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` passed all three Cloudflare Pages preview checks before promotion. It scopes CRUSE action context to `haysel_buyer` and explicitly tells the internal matcher to return analytical text only, with no CRUSE UI, form or action proposals. `main`, `perez` and `submission-readiness` were synchronized to the production release commit.
 
 | Site | Production URL | Production check (28 Dec) |
 |---|---|---|

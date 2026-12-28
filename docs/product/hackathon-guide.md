@@ -179,7 +179,7 @@ The release flow is: commit/push to `perez` → review previews → merge PR to 
 
 The three Cloudflare Pages projects are already connected to this repository. Their current configuration, build settings and deployment record are documented in [Cloudflare Pages operations](../operations/deployment.md).
 
-**Current deployment evidence:** all three Cloudflare Pages production checks passed for commit `48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e` on 28 December 2026. That release includes the two-agent Market network and owner-origin bridge hardening. All three Cloudflare Pages preview checks also passed for PR #20 candidate `c852aef85fe9e39523d72cefd0d3548ba88639dd`, which scopes the CRUSE action catalogue to the buyer front agent. These are build/deploy results, not proof of a live browser interaction or an official Stage 1 PASS. The canonical URLs are Market `https://haysel.pages.dev/`, Farm `https://hayselfarm.pages.dev/`, and Haul `https://hayselhaul.pages.dev/`.
+**Current deployment evidence:** all three Cloudflare Pages production checks passed for release commit `ae296ec4c19f925de25ba03325d8910266fc446c` on 28 December 2026. It includes the two-agent Market network, owner-origin bridge hardening, idempotency checks and scoped CRUSE context. The release PR head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` also passed all three Cloudflare Pages preview checks. These are build/deploy results, not proof of a live browser interaction or an official Stage 1 PASS. The canonical URLs are Market `https://haysel.pages.dev/`, Farm `https://hayselfarm.pages.dev/`, and Haul `https://hayselhaul.pages.dev/`.
 
 ## 12. Ownership and third-party licences
 
@@ -188,7 +188,7 @@ The public Haysel repository was created on 21 December 2026, after the 11 Novem
 ## 13. Submission checklist
 
 - [ ] Confirm entrant eligibility and Devpost registration.
-- [x] Deploy all three public HTTPS URLs (production Cloudflare checks succeeded on release `10222fd`; latest development previews succeeded on `4e6f9bf`).
+- [x] Deploy all three public HTTPS URLs (all three production Cloudflare checks passed on release `ae296ec`; all three PR #21 preview checks passed on `7423e8d`).
 - [ ] Obtain clean official Stage 1 conformance results.
 - [ ] Test live inference with a real browser-compatible provider key.
 - [ ] Test peer consent, network loading, action grounding and safe failure handling.
