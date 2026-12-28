@@ -6,7 +6,7 @@
 - Audited base: `main` at `e5b343baea7d66f029d071bbbaffc586e7c7bd44`
 - Audit scope: all three site manifests and network definitions; Market/Farm/Haul application entry points and principal page flows; peer clients; site-owned actions and bridge adapters; shared UI/runtime wrappers; pinned nsDeploy runtime lifecycle and action transport; package/workspace configuration; build, deployment, manifest and conformance scripts; unit tests; security headers; architecture, operations and known-limitations documentation.
 - Repository state at audit start: no open pull requests or issues. `main`, `perez` and `submission-readiness` were aligned at the audited base. Older `audit/*`, `docs/*` and `release/*` branches are historical snapshots.
-- Current candidate: PR #25, branch `perez`, head `16bb2071a1e81ce843164791fab70ac4983eb5c3`.
+- Current PR candidate: PR #25, branch `perez`, head `247480f41301bc76e0c1f6f4a428c7b4b0b26486`. The application-code correction is in parent commit `16bb2071a1e81ce843164791fab70ac4983eb5c3`; `247480f` updates audit records only.
 - GitHub Actions: workflow files are absent after the account Actions quota was exhausted on 21 December 2026. Cloudflare Pages is the hosted build/publishing pipeline.
 
 ## Consolidated findings
