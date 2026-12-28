@@ -10,7 +10,9 @@ Haysel is live as three independent, Git-connected Cloudflare Pages projects. Th
 | `hayselfarm` | Farm | [https://hayselfarm.pages.dev](https://hayselfarm.pages.dev/) | `sites/farm/dist` |
 | `hayselhaul` | Haul | [https://hayselhaul.pages.dev](https://hayselhaul.pages.dev/) | `sites/haul/dist` |
 
-**Latest recorded release:** `10222fd35c75f47a4ada476bf3689437c10729f0` (21 December 2026). All three production Cloudflare Pages checks passed for this commit. See [hosted build status](hosted-builds.md).
+**Current production release:** `48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e` (28 December 2026); all three Cloudflare Pages production checks passed after PR #18 merged the two-agent Market network and action-bridge/idempotency hardening into `main`.
+
+**Latest development security candidate:** PR #20 head `c852aef85fe9e39523d72cefd0d3548ba88639dd` passed all three Cloudflare Pages preview checks. It removes network-wide Market CRUSE activation and scopes action-catalogue context to the buyer front agent. It was merged into `perez` as `16a07b51e99b756019349d5607694e3d75c4a27a`. See [hosted build status](hosted-builds.md).
 
 ## Shared project settings
 

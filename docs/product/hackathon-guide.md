@@ -1,6 +1,6 @@
 # Open Agentic Web Challenge: Haysel submission and winning plan
 
-**Last reviewed:** 21 December 2026  
+**Last reviewed:** 28 December 2026  
 **Project:** Haysel — Uganda's open agentic harvest market  
 **Competition:** Cognizant Open Agentic Web Challenge  
 **Submission deadline:** 11 January 2027, 8:00 a.m. Pacific Time = 4:00 p.m. UTC = 7:00 p.m. East Africa Time.
@@ -34,7 +34,7 @@ The browser is the agent host. Visitors control inference and give consent befor
 | Browser runtime | The agent network runs in the visitor's browser. | Each site vendors 38 pinned nsDeploy runtime files and verifies upstream Git blob hashes during build. | **Production builds successful** — official checker/browser validation remains required. |
 | Human and agent interaction | A visitor can use the agent and it can call website actions. | Market, Farm and Haul interfaces plus site-owned action modules. | **Deployed** — real browser test pending. |
 | Inference configuration (optional) | A visitor can choose an inference provider, model and key. | Runtime BYOK settings and a browser-compatible OpenAI-style default router. | **Deployed configuration** — test with a valid visitor key. |
-| Website and peer interaction | A site's agent calls local capabilities and optionally another site's agent. | Market discovers Farm and Haul via published links, with peer allowlists and consent. Farm/Haul own their own actions. | **Implemented and deployed** — hosted cross-origin verification pending. |
+| Website and peer interaction | A site's agent calls local capabilities and optionally another site's agent. | Market publishes two internal agents: `haysel_buyer` delegates read-only matching to `haysel_deal_matcher`, then discovers Farm and Haul via published links, consent and peer allowlists. Farm/Haul retain their own actions. CRUSE action context is scoped to the buyer agent. | **Implemented and preview-build verified** — live cross-origin and Stage 1 verification pending. |
 | Project description | Explain the project, workflow and local value. | Project copy in [submission-description.md](submission-description.md), including all three canonical URLs. | **Draft ready for entrant review** — attach verified Stage 1 evidence when available. |
 | Short demonstration video | A public browser walkthrough under two minutes, narrated by the entrant. | Uganda-first, 1:50 script in [demo-script.md](demo-script.md). | **Not recorded** — entrant must narrate and upload. |
 | Screenshots | Genuine screenshots of the submitted site. | Architecture and requirements diagrams are prepared. | **Not complete** — capture actual website screenshots after deployment. |
@@ -67,7 +67,7 @@ See [Uganda context and references](uganda-context.md).
 
 ![Haysel three-site agent network](../architecture/assets/haysel-network.svg)
 
-- **Market** coordinates the Kampala buyer request.
+- **Market** coordinates the Kampala buyer request. Its `haysel_buyer` front agent delegates candidate ranking to the internal, read-only `haysel_deal_matcher` specialist.
 - **Farm** independently publishes crop lots and its own actions.
 - **Haul** independently publishes carrier capacity, route coverage and trip quotes.
 - **Browser runtime** executes the Market network and loads Farm/Haul network definitions after visitor consent.
@@ -179,7 +179,7 @@ The release flow is: commit/push to `perez` → review previews → merge PR to 
 
 The three Cloudflare Pages projects are already connected to this repository. Their current configuration, build settings and deployment record are documented in [Cloudflare Pages operations](../operations/deployment.md).
 
-**Current deployment evidence:** Cloudflare's production build checks for `haysel`, `hayselfarm` and `hayselhaul` all completed successfully for commit `10222fd` on 21 December 2026. This confirms production build/deploy completion, not browser-level agent behavior or an official Stage 1 PASS. The canonical URLs are Market `https://haysel.pages.dev/`, Farm `https://hayselfarm.pages.dev/`, and Haul `https://hayselhaul.pages.dev/`.
+**Current deployment evidence:** all three Cloudflare Pages production checks passed for commit `48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e` on 28 December 2026. That release includes the two-agent Market network and owner-origin bridge hardening. All three Cloudflare Pages preview checks also passed for PR #20 candidate `c852aef85fe9e39523d72cefd0d3548ba88639dd`, which scopes the CRUSE action catalogue to the buyer front agent. These are build/deploy results, not proof of a live browser interaction or an official Stage 1 PASS. The canonical URLs are Market `https://haysel.pages.dev/`, Farm `https://hayselfarm.pages.dev/`, and Haul `https://hayselhaul.pages.dev/`.
 
 ## 12. Ownership and third-party licences
 
@@ -188,7 +188,7 @@ The public Haysel repository was created on 21 December 2026, after the 11 Novem
 ## 13. Submission checklist
 
 - [ ] Confirm entrant eligibility and Devpost registration.
-- [x] Deploy all three public HTTPS URLs (production Cloudflare checks succeeded on release `10222fd`).
+- [x] Deploy all three public HTTPS URLs (production Cloudflare checks succeeded on release `10222fd`; latest development previews succeeded on `4e6f9bf`).
 - [ ] Obtain clean official Stage 1 conformance results.
 - [ ] Test live inference with a real browser-compatible provider key.
 - [ ] Test peer consent, network loading, action grounding and safe failure handling.

@@ -41,7 +41,11 @@ The Stage 1 checker may exercise mutating actions with generated arguments. Curr
 
 ## Evidence status
 
-A source-level manifest check and a successful hosting build are **not** a Stage 1 PASS. All three Cloudflare production build checks completed successfully for commit `10222fd35c75f47a4ada476bf3689437c10729f0` on 21 December 2026. The official hosted Stage 1 result remains unverified until this checker has been run against all three canonical sites. Record each site's full output and resolve every FAIL, DOWN, and material REVIEW before submission. Keep reports and browser evidence out of the public repository if they contain operational details.
+A source-level manifest check and a successful hosting build are **not** a Stage 1 PASS. All three Cloudflare production checks passed for commit `48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e` on 28 December 2026. All three Cloudflare preview checks also passed for PR #20 candidate `c852aef85fe9e39523d72cefd0d3548ba88639dd`.
+
+Market now publishes two internal agents: `haysel_buyer` is the front agent and delegates candidate ranking to the read-only `haysel_deal_matcher`. The runtime's CRUSE action-catalogue context is scoped to the buyer front agent only; source-level regression tests and the static preflight enforce this. This is not yet proof that a live browser session actually invokes the specialist or rejects every malicious action proposal.
+
+The official hosted Stage 1 result remains unverified until this checker has been run against all three canonical production sites. Record each site's full output and resolve every FAIL, DOWN, and material REVIEW before submission. Keep reports and browser evidence out of the public repository if they contain operational details.
 
 The user-facing live agent must also be tested with a visitor-selected provider profile and actual browser requests. Confirm:
 - the model responds and calls the correct internal website action;
