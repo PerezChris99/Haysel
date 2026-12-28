@@ -63,6 +63,9 @@ for(const site of sites){
     const agentNames=agents.map(agent=>agent?.name).filter(Boolean);
     const matcher=agents.find(agent=>agent?.name==="haysel_deal_matcher");
     check(agents.length===2&&new Set(agentNames).size===2,"market: publish exactly two distinct internal agents for the interoperability profile");
+    check(!Object.hasOwn(network||{},"cruse"),"market: do not enable CRUSE network-wide; scope the action catalogue to the buyer front agent");
+    check(typeof frontManAgent?.instructions==="string"&&frontManAgent.instructions.includes("GENERATIVE UI (CRUSE)"),"market: buyer front agent must opt into CRUSE action context");
+    check(typeof matcher?.instructions==="string"&&!matcher.instructions.includes("GENERATIVE UI (CRUSE)"),"market: read-only specialist must not opt into CRUSE action context");
     check(networkToolRefs.includes("haysel_deal_matcher"),"market: buyer front-man must delegate to haysel_deal_matcher");
     check(Boolean(matcher&&Array.isArray(matcher.tools)&&matcher.tools.length===0),"market: haysel_deal_matcher must be a leaf specialist with no unapproved tools");
     check(typeof matcher?.instructions==="string"&&matcher.instructions.includes("Rank feasible pairs")&&matcher.instructions.includes("not a booking"),"market: deal matcher must perform grounded ranking without claiming a booking");
