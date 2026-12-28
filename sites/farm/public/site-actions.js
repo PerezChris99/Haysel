@@ -7,9 +7,11 @@ const DEMO_LOTS=[
 ];
 const copy=value=>JSON.parse(JSON.stringify(value));
 const makeId=prefix=>`${prefix}-${globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
-function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.lots)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version)&&parsed.idempotency)return parsed;}catch{}return{version:0,lots:copy(DEMO_LOTS),receipts:[],idempotency:{}};}
+const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
+function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.lots)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version)&&isRecord(parsed.idempotency))return parsed;}catch{}return{version:0,lots:copy(DEMO_LOTS),receipts:[],idempotency:{}};}
 function saveStore(state){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
-function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200;}
+const RESERVED_REQUEST_IDS=new Set(["__proto__","prototype","constructor"]);
+const validRequestId=id=>typeof id==="string"&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(id)&&!RESERVED_REQUEST_IDS.has(id);
 function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
 async function withLock(fn){
  const locks=globalThis.navigator?.locks;
@@ -27,7 +29,7 @@ export const FarmOperations={
   if(args.quantityTonnes<0.1||args.quantityTonnes>100||Math.abs(args.quantityTonnes*1000-Math.round(args.quantityTonnes*1000))>1e-7)return{ok:false,code:"INVALID_QUANTITY",reason:"The requested lot quantity must be between 0.1 and 100 tonnes in increments of 0.001 tonne."};
   if(!/^REQ-[A-Za-z0-9-]{3,76}$/.test(args.buyerRef))return{ok:false,code:"INVALID_BUYER_REFERENCE",reason:"Use a generated REQ- reference with only ASCII letters, digits and hyphens. Do not send names or contact details."};
   return withLock(async()=>{
-   const s=readStore(),fingerprint=argsKey(args),previous=s.idempotency[requestId];
+   const s=readStore(),fingerprint=argsKey(args),previous=Object.hasOwn(s.idempotency,requestId)?s.idempotency[requestId]:undefined;
    if(previous){if(previous.fingerprint!==fingerprint)return{ok:false,code:"REQUEST_ID_REUSE_MISMATCH",reason:"This request ID was already used with different reservation details."};return copy(previous.result);}
    if(args.expectedVersion!==s.version)return{ok:false,code:"STALE_INVENTORY",reason:"The catalogue changed after it was read. Read the current lot list before proposing another reservation.",version:s.version};
    const lot=s.lots.find(l=>l.id===args.lotId);
@@ -51,8 +53,10 @@ export const FarmOperations={
  }
 };
 function registerActionDefinitions(actions,bridge){
- actions.register({name:"list_lots",description:"Read Haysel Farm's current available sample lots. Returns crop, remaining quantity, grade, harvest date, origin, price and inventory version. Call before discussing a lot and again before a reservation. This is browser-local demonstration inventory, not a multi-user stock service.",effect:"read",...(bridge?{availability:"bridge",callerOrigins:MARKET_ORIGINS}:{}),inputSchema:{type:"object",additionalProperties:false,properties:{crop:{type:"string",maxLength:40},minQuantity:{type:"number",minimum:0,maximum:1000}}},execute:args=>FarmOperations.listLots(args)});
- actions.register({name:"reserve_lot",description:"Reserve exactly the requested quantity from one available farm lot after the visitor has reviewed and confirmed its ID, quantity and unit price. Read list_lots in the same turn first and pass its latest version and unit price. The owner-origin runtime shows its confirmation dialog. Returns a farm receipt with the exact reserved quantity and remaining lot quantity. Unknown outcomes must not be retried automatically. This is browser-local demo state only.",effect:"irreversible",...(bridge?{availability:"bridge",callerOrigins:MARKET_ORIGINS}:{}),inputSchema:{type:"object",additionalProperties:false,required:["lotId","buyerRef","quantityTonnes","expectedVersion","expectedPricePerTonne"],properties:{lotId:{type:"string",minLength:1,maxLength:60},buyerRef:{type:"string",minLength:3,maxLength:80},quantityTonnes:{type:"number",minimum:0.1,maximum:100,description:"Tonnes in increments of 0.001."},expectedVersion:{type:"integer",minimum:0},expectedPricePerTonne:{type:"integer",minimum:1}}},execute:(args,context)=>FarmOperations.reserveLot(args,context)});
+ const bridgeCallerAllowed=context=>typeof context?.callerOrigin==="string"&&MARKET_ORIGINS.includes(context.callerOrigin);
+ const deniedBridgeCaller=()=>({ok:false,code:"CALLER_NOT_ALLOWED",reason:"The bridge did not receive an approved caller origin. No action was performed."});
+ actions.register({name:"list_lots",description:"Read Haysel Farm's current available sample lots. Returns crop, remaining quantity, grade, harvest date, origin, price and inventory version. Call before discussing a lot and again before a reservation. This is browser-local demonstration inventory, not a multi-user stock service.",effect:"read",...(bridge?{availability:"bridge",callerOrigins:MARKET_ORIGINS}:{}),inputSchema:{type:"object",additionalProperties:false,properties:{crop:{type:"string",maxLength:40},minQuantity:{type:"number",minimum:0,maximum:1000}}},execute:(args,context)=>bridge&&!bridgeCallerAllowed(context)?deniedBridgeCaller():FarmOperations.listLots(args)});
+ actions.register({name:"reserve_lot",description:"Reserve exactly the requested quantity from one available farm lot after the visitor has reviewed and confirmed its ID, quantity and unit price. Read list_lots in the same turn first and pass its latest version and unit price. The owner-origin runtime shows its confirmation dialog. Returns a farm receipt with the exact reserved quantity and remaining lot quantity. Unknown outcomes must not be retried automatically. This is browser-local demo state only.",effect:"irreversible",...(bridge?{availability:"bridge",callerOrigins:MARKET_ORIGINS}:{}),inputSchema:{type:"object",additionalProperties:false,required:["lotId","buyerRef","quantityTonnes","expectedVersion","expectedPricePerTonne"],properties:{lotId:{type:"string",minLength:1,maxLength:60},buyerRef:{type:"string",minLength:3,maxLength:80},quantityTonnes:{type:"number",minimum:0.1,maximum:100,description:"Tonnes in increments of 0.001."},expectedVersion:{type:"integer",minimum:0},expectedPricePerTonne:{type:"integer",minimum:1}}},execute:(args,context)=>bridge&&!bridgeCallerAllowed(context)?deniedBridgeCaller():FarmOperations.reserveLot(args,context)});
 }
 
 export function registerActions(actions){registerActionDefinitions(actions,false);}

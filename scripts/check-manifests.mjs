@@ -58,6 +58,15 @@ for(const site of sites){
   const frontManAgent=network?.tools?.find(agent=>agent.name===entry.front_man);
   const networkToolRefs=frontManAgent?.tools||[];
   check(Array.isArray(networkToolRefs),`${site}: front-man tools must be an array`);
+  if(site==="market"){
+    const agents=network?.tools||[];
+    const agentNames=agents.map(agent=>agent?.name).filter(Boolean);
+    const matcher=agents.find(agent=>agent?.name==="haysel_deal_matcher");
+    check(agents.length===2&&new Set(agentNames).size===2,"market: publish exactly two distinct internal agents for the interoperability profile");
+    check(networkToolRefs.includes("haysel_deal_matcher"),"market: buyer front-man must delegate to haysel_deal_matcher");
+    check(Boolean(matcher&&Array.isArray(matcher.tools)&&matcher.tools.length===0),"market: haysel_deal_matcher must be a leaf specialist with no unapproved tools");
+    check(typeof matcher?.instructions==="string"&&matcher.instructions.includes("Rank feasible pairs")&&matcher.instructions.includes("not a booking"),"market: deal matcher must perform grounded ranking without claiming a booking");
+  }
   for(const actionName of names){
     check(actionSource.includes(`name:"${actionName}"`),`${site}: site-actions.js does not register ${actionName}`);
     check(!networkToolRefs.includes(`website_${actionName}`),`${site}: browser action website_${actionName} must not be declared as a network tool`);
