@@ -6,8 +6,9 @@ This page separates verified repository/deployment state from behavior that stil
 
 - **Last known production application release:** all three Cloudflare Pages checks passed for commit `ae296ec4c19f925de25ba03325d8910266fc446c` on 28 December 2026.
 - **Last known release candidate:** all three Cloudflare Pages preview checks passed for PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` on 28 December 2026.
-- **Current audit candidate:** PR #25, head `247480f41301bc76e0c1f6f4a428c7b4b0b26486` (application-code changes are in parent `16bb2071a1e81ce843164791fab70ac4983eb5c3`). All three Cloudflare Pages previews failed on the application-code commit with a generic message; a fresh Haul preview for the documentation-only head was still running at the time of this update. The candidate has not been merged or deployed.
-- **Focused tests:** five regression tests covering legal content and runtime teardown passed locally. The full repository test suite and Vite builds were not run locally.
+- **Application correction merged:** PR #25 merge commit `32c9d30fe1397c90bbd91656c7edc83a86a43262`; all three preview checks passed on its candidate head and all three production checks passed on the merge commit.
+- **Latest main verification:** commit `2039194347984d4ded9560ddcc89e7e5a405eaf5` passed all three Cloudflare Pages production builds.
+- **Test/build verification:** Cloudflare's configured pipelines passed the full Node test suite, manifest/site preflights, Vite build and output-integrity check for Market, Farm and Haul after the stale test contract was corrected.
 - **Official Stage 1 result:** not recorded as PASS.
 - **Full live browser workflow:** not yet evidenced end to end.
 
@@ -19,7 +20,7 @@ This page separates verified repository/deployment state from behavior that stil
 | P-003 | High | Cross-origin interoperability | Manifests, bridges, CORS/CSP and origin allowlists are published. Real browser behavior still needs evidence. | Test Market → Farm and Market → Haul peer loading, consent, CORS, bridge execution and owner confirmation in a clean browser. |
 | P-004 | High | Live inference | BYOK configuration is wired into the pinned browser runtime; a real provider request has not been evidenced. | Complete and capture a genuine visitor-configured model request without exposing the key. |
 | P-006 | High | Submission conformance and UX | Successful earlier hosting builds do not establish Stage 1 conformance, Lighthouse results or browser-level interoperability. | Run the pinned official checker against all three public sites; retain its result and perform browser, accessibility and performance checks. |
-| P-029 | P1 | Current preview-build failure | All three Cloudflare Pages previews for PR #25 currently report “Build failed.” GitHub check records do not contain the cause. | Inspect authenticated logs for Market, Farm and Haul, correct the failing command, and rerun all three on one SHA. |
+| P-029 | P1 | Agent DOM ownership regression test | Stale assertions expected runtime boot to remain inside presentation components after it moved to the shared hook. | Resolved in commit `450b002`; all three preview and production pipelines passed. |
 
 ## Resolved implementation findings
 
@@ -35,14 +36,14 @@ This page separates verified repository/deployment state from behavior that stil
 
 ## Findings from the 28 December comprehensive source audit
 
-The corrections below are implemented in PR #25 but are not released because the three Cloudflare checks are currently red:
+The corrections below were implemented and merged in PR #25:
 
 | ID | Finding | Correction in PR #25 |
 |---|---|---|
 | P-027 | Privacy and Cookies content arrays had adjacent array expressions without separators. JavaScript accepted the syntax, but a page section evaluated to `undefined`, causing the route to fail when React destructured it. | Extracted legal-page content into a pure data module, corrected the tuples and added semantic tests for every page and section. |
 | P-028 | Agent widgets did not dispose the pinned browser runtime on route unmount. The actual runtime exposes `ToolSandbox.dispose()`, not `terminate()`, and there is no public Engine teardown method. Cached peer sessions also retain LLM key references. | Added a shared lifecycle hook for normal unmount and late boot completion. Teardown rejects pending sandbox calls, calls the correct `dispose()` API, clears worker bundles and peer caches, clears in-memory top/peer LLM key references, resets local history/consent/action state and removes only its matching debug handle. Added lifecycle tests. |
 
-The focused tests for P-027/P-028 pass locally (5/5). The full repository test suite, Vite builds and real browser checks remain unverified. The latest Cloudflare failures are tracked as P-029 and must be diagnosed before merge.
+The full Node test suite, manifest/site preflights, Vite build and output-integrity checks passed in the three-site hosted pipelines after P-029 was corrected. Official Stage 1 conformance and real-browser BYOK/peer workflow evidence remain open.
 
 ## Important product boundary
 

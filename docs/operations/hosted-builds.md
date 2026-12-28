@@ -6,7 +6,13 @@ Haysel uses three Git-connected Cloudflare Pages projects as its hosted build an
 
 GitHub Actions workflow files were removed on 21 December 2026 after the account's Actions quota was exhausted. They are intentionally absent. Do not reintroduce GitHub Actions unless the repository owner explicitly requests it and quota is available.
 
-## Latest recorded production result
+## Latest verified production result
+
+All three Cloudflare Pages production checks passed for main commit `2039194347984d4ded95656c7edc83a86a43262` on 28 December 2026: Market 18:42:18 UTC, Farm 18:42:56 UTC and Haul 18:43:23 UTC.
+
+PR #25's corrected candidate `450b002d1a331449b584bf822f6d30dae6a3a742` passed all three preview builds; its merge commit `32c9d30fe1397c90bbd91656c7edc83a86a43262` passed all three production builds.
+
+## Earlier recorded production result
 
 All three Cloudflare Pages production checks completed successfully for commit **`ae296ec4c19f925de25ba03325d8910266fc446c`** on 28 December 2026.
 
@@ -18,7 +24,7 @@ All three Cloudflare Pages production checks completed successfully for commit *
 
 The configured build path includes the repository's manifest and agent-site preflights, Node test suite, site-specific Vite build and published-output integrity checks. The detailed project settings are in [Cloudflare Pages operations](deployment.md).
 
-## Latest development candidate
+## Previous development candidate
 
 All three Cloudflare Pages preview checks completed successfully for release PR #21 head **`7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2`** on 28 December 2026.
 
