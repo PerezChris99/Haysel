@@ -10,6 +10,7 @@ test("Market publishes a two-agent network with a real internal delegation edge"
  assert.equal(manifest.spec_version,"0.2");
  assert.equal(manifest.networks.length,1);
  assert.equal(manifest.networks[0].front_man,"haysel_buyer");
+ assert.equal(network.cruse,undefined,"CRUSE must not be enabled network-wide");
  const agents=network.tools;
  assert.equal(agents.length,2);
  assert.equal(new Set(agents.map(agent=>agent.name)).size,2);
@@ -17,6 +18,8 @@ test("Market publishes a two-agent network with a real internal delegation edge"
  const matcher=agents.find(agent=>agent.name==="haysel_deal_matcher");
  assert.ok(buyer);
  assert.ok(matcher);
+ assert.match(buyer.instructions,/GENERATIVE UI \(CRUSE\)/);
+ assert.doesNotMatch(matcher.instructions,/GENERATIVE UI \(CRUSE\)/);
  assert.ok(buyer.tools.includes("haysel_deal_matcher"));
  assert.ok(buyer.tools.includes("https://hayselfarm.pages.dev/haysel_farm"));
  assert.ok(buyer.tools.includes("https://hayselhaul.pages.dev/haysel_haul"));
