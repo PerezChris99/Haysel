@@ -32,6 +32,17 @@ This page separates verified repository/deployment state from behavior that stil
 | P-025 | Market two-agent composition | Added the read-only `haysel_deal_matcher` internal specialist, buyer delegation, source preflight assertions and network regression tests in PR #17. All three production checks passed after PR #18 merged the code into `main`. Live agent delegation still needs browser verification. |
 | P-026 | CRUSE least-privilege scope | Removed network-wide Market CRUSE activation and opted only `haysel_buyer` into the CRUSE context. The matcher has no CRUSE marker, no declared tools and an explicit no-action-proposal instruction. PR #21 passed all three preview checks and the change is in production release `ae296ec`. Real-browser action proposal isolation still needs validation. |
 
+## Findings from the 28 December comprehensive source audit
+
+The following application-level fixes are included in the current audit candidate and remain subject to the three Cloudflare preview builds before production promotion:
+
+| ID | Finding | Candidate correction |
+|---|---|---|
+| P-027 | Privacy and Cookies content arrays contained adjacent array expressions without separators. JavaScript accepted the syntax, but a page section evaluated to `undefined`, causing the route render to fail when React destructured it. | Moved legal-page data into a pure module, corrected the section tuples and added a Node regression test covering every page and section. |
+| P-028 | Agent widgets did not release the pinned browser runtime when their route unmounted. The runtime exposes a sandbox termination method but no top-level dispose API, and its debug handle could retain the engine. | Added a shared runtime hook with unmount/deferred-boot cleanup, sandbox termination, history reset and safe removal of only the matching debug handle. Added lifecycle regression tests. |
+
+The source audit also identified an external evidence gap: there is still no recorded official Stage 1 result or real-browser BYOK/peer-write test. This gap is not closed by a successful static build.
+
 ## Important product boundary
 
 A browser-local demo reservation is not a real reservation. It is not shared with another visitor, does not represent authoritative stock, does not provide a durable audit ledger and cannot guarantee atomic success across Farm and Haul. Never describe sample fixtures or local receipts as real commerce.

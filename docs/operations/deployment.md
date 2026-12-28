@@ -12,7 +12,7 @@ Haysel is live as three independent, Git-connected Cloudflare Pages projects. Th
 
 **Current production application release:** `ae296ec4c19f925de25ba03325d8910266fc446c` (28 December 2026); all three Cloudflare Pages production checks passed. This release includes the two-agent Market network, owner-origin action hardening, idempotency checks and per-agent CRUSE isolation.
 
-**Release candidate:** PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` passed all three Cloudflare Pages preview checks before promotion. It includes the explicit no-action-proposal rule and test/preflight coverage for the internal matcher. The branches `main`, `perez` and `submission-readiness` were synchronized to `ae296ec`. See [hosted build status](hosted-builds.md).
+**Release candidate:** PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` passed all three Cloudflare Pages preview checks before promotion. It includes the explicit no-action-proposal rule and test/preflight coverage for the internal matcher. The application release was `ae296ec`; the follow-on documentation merge put `main`, `perez` and `submission-readiness` at `e5b343b`. Recheck branch heads for every later release. See [hosted build status](hosted-builds.md).
 
 ## Shared project settings
 
