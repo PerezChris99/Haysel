@@ -1,42 +1,8 @@
-import React,{useEffect,useRef,useState} from "react";
+import React from "react";
+import {useAgentRuntime} from "@shared/hooks/useAgentRuntime.js";
 
-export default function AgentAssistant(){
-  const [state,setState]=useState("loading");
-  const [detail,setDetail]=useState("");
-  const mountRef=useRef(null);
-  const bootPromiseRef=useRef(null);
-
-  useEffect(()=>{
-    let active=true;
-    const mount=mountRef.current;
-
-    if(!mount){
-      setState("error");
-      setDetail("Agent mount element is unavailable.");
-      return()=>{active=false;};
-    }
-
-    // The nsDeploy runtime imperatively renders inside this element. It must
-    // remain an empty React boundary for the lifetime of the agent instance.
-    if(!bootPromiseRef.current){
-      bootPromiseRef.current=import(/* @vite-ignore */ "/runtime/index.js")
-        .then(({boot})=>{
-          if(typeof boot!=="function")throw new Error("Agent runtime does not export boot().");
-          return boot(mount);
-        });
-    }
-
-    bootPromiseRef.current
-      .then(()=>{if(active)setState("ready");})
-      .catch(error=>{
-        if(active){
-          setState("error");
-          setDetail(error?.message||"The browser agent runtime could not start.");
-        }
-      });
-
-    return()=>{active=false;};
-  },[]);
+export default function AgentAssistant() {
+  const {state,detail,mountRef} = useAgentRuntime();
 
   return <section className="agent-widget" aria-labelledby="haysel-agent-title">
     <div className="agent-widget-head">

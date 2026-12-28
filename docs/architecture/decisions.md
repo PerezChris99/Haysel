@@ -20,21 +20,23 @@
 
 | D-014 | Each static site publishes a catch-all `_redirects` rule to `/index.html` with status 200. | React Router owns legal routes and the network URL page, so direct loads and browser refreshes must reach the SPA shell. The client renders its own NotFound route for unknown paths. |
 
-| D-015 | Keep a minimal GitHub Actions verification workflow on `perez` and `main`. | The repository now has executable manifest, action and build checks; keeping the workflow catches regressions before release. No secrets or deploy credentials are required by this workflow. |
+| D-015 | (Superseded by D-026) Keep a minimal GitHub Actions verification workflow on `perez` and `main`. | This was the intended design before the account Actions quota was exhausted and the workflow files were removed on 21 December 2026. |
 
 | D-016 | Use Vite/Rolldown default code splitting instead of legacy Rollup `manualChunks`. | The apps do not require custom chunk groups; avoiding unnecessary bundler overrides keeps the build compatible with current Vite. |
 
 | D-017 | Load the published browser runtime by a Vite-ignored absolute URL from `/runtime/index.js`. | Runtime files are copied as public assets during prebuild; they are not application modules and must not be bundled by Vite. |
 
 | D-018 | Commit the npm workspace lockfile and use `npm ci` in CI. | A reproducible dependency tree must not be regenerated from semver ranges on every validation run. |
-| D-019 | Pin GitHub Actions dependencies to full commit SHAs. | Avoids mutable tag references in the verification pipeline; the pinned releases support the current Node 24 runner. |
+| D-019 | (Superseded by D-026) Pin GitHub Actions dependencies to full commit SHAs. | Historical workflow-hardening decision; no GitHub Actions workflow is currently published. |
 
 | D-020 | Remove the one-time lockfile bootstrap logic after the generated lockfile has been committed. | The regular verification workflow should remain read-only and consume the committed lockfile. |
 
-| D-021 | CI is read-only and requires the committed npm lockfile. | The initial lockfile bootstrap is complete; ongoing workflow runs verify it and use `npm ci` without write permissions. |
-| D-022 | Run `npm audit --audit-level=high` in CI. | High and critical advisory findings must be visible before release; do not silently bypass dependency security review. |
+| D-021 | Hosted verification is read-only and requires the committed npm lockfile. | The initial lockfile bootstrap is complete; Cloudflare Pages builds use `npm ci` against the committed lockfile without modifying repository contents. |
+| D-022 | Run `npm audit --audit-level=high` in the hosted build pipeline. | High and critical advisory findings must be visible before release; the three Cloudflare Pages build commands run the audit rather than a removed GitHub Actions workflow. |
 
 | D-023 | Add a post-build integrity check with gzip budgets for each static site. | Source-level checks cannot prove the correct runtime, bridge and static files were copied into the production bundles. Check actual dist artefacts and keep browser assets within measured size limits. |
 
 | D-024 | Farm and Haul sample reservations require the browser Web Locks API; otherwise writes fail closed. | The localStorage demo needs cross-context serialization for its local concurrency tests. It must not silently run without a lock and imply safe reservation behavior. |
 | D-025 | Quantities use 0.001-tonne increments and all UGX totals must remain safe integers. | Keeps Farm, Haul and Market contracts consistent and avoids precision loss in monetary calculations. |
+
+| D-026 | Use the three Git-connected Cloudflare Pages projects as the hosted build and publication pipeline; keep GitHub Actions workflows absent while the account quota is exhausted. | The previous Actions workflows were removed on 21 December 2026. Cloudflare Pages now performs dependency installation/audit, static preflights, Node tests, each site's Vite build and output integrity checks. Reintroduce Actions only when explicitly requested and quota is available. |
