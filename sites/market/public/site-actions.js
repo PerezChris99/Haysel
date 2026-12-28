@@ -1,9 +1,11 @@
 const STORAGE_KEY="haysel.market.action-state.v1";
 const copy=value=>JSON.parse(JSON.stringify(value));
 const makeId=prefix=>`${prefix}-${globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
-function readStore(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(s&&Number.isInteger(s.version)&&s.idempotency)return s;}catch{}return{version:0,request:null,deal:null,idempotency:{}};}
+function readStore(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(s&&Number.isInteger(s.version)&&isRecord(s.idempotency))return s;}catch{}return{version:0,request:null,deal:null,idempotency:{}};}
 function writeStore(s){localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
-function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200;}
+const RESERVED_REQUEST_IDS=new Set(["__proto__","prototype","constructor"]);
+const validRequestId=id=>typeof id==="string"&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(id)&&!RESERVED_REQUEST_IDS.has(id);
+const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
 function validDate(value){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const parsed=new Date(`${value}T00:00:00.000Z`);return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value;}
 function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
 function refuse(code,reason){return{ok:false,code,reason};}
@@ -13,7 +15,7 @@ const createRequest=(args,{requestId}={})=>{
  if(!Number.isFinite(args.quantity)||args.quantity<0.1||args.quantity>100||Math.abs(args.quantity*1000-Math.round(args.quantity*1000))>1e-7)return refuse("INVALID_QUANTITY","Quantity must be 0.1–100 tonnes in increments of 0.001 tonne.");
  if(typeof args.destination!=="string"||!args.destination.trim()||args.destination.length>80)return refuse("INVALID_DESTINATION","Enter a valid delivery destination.");
  if(!validDate(args.deadline))return refuse("INVALID_DEADLINE","Use a valid calendar delivery date in YYYY-MM-DD format.");
- const s=readStore(),fingerprint=argsKey(args),previous=s.idempotency[requestId];
+ const s=readStore(),fingerprint=argsKey(args),previous=Object.hasOwn(s.idempotency,requestId)?s.idempotency[requestId]:undefined;
  if(previous){if(previous.fingerprint!==fingerprint)return refuse("REQUEST_ID_REUSE_MISMATCH","This request ID was already used with different request details.");return copy(previous.result);}
  s.version+=1;
  s.request={requestRef:makeId("REQ"),crop:args.crop,quantity:args.quantity,destination:args.destination.trim(),deadline:args.deadline,createdAt:new Date().toISOString(),version:s.version};
@@ -23,7 +25,7 @@ const createRequest=(args,{requestId}={})=>{
 };
 const confirmDeal=(args,{requestId}={})=>{
  if(!validRequestId(requestId))return refuse("REQUEST_ID_REQUIRED","A stable action request ID is required.");
- const s=readStore(),fingerprint=argsKey(args),old=s.idempotency[requestId];
+ const s=readStore(),fingerprint=argsKey(args),old=Object.hasOwn(s.idempotency,requestId)?s.idempotency[requestId]:undefined;
  if(old){if(old.fingerprint!==fingerprint)return refuse("REQUEST_ID_REUSE_MISMATCH","This action request ID has already been used with different deal details.");return copy(old.result);}
  if(!s.request||args.requestRef!==s.request.requestRef||args.expectedVersion!==s.version)return refuse("STALE_REQUEST","The buyer request changed. Read the current market state and confirm the updated deal.");
  if(!/^FARM-[0-9a-f-]{20,}$/i.test(args.farmReceiptId)||!/^HAUL-[0-9a-f-]{20,}$/i.test(args.haulReceiptId))return refuse("MISSING_PEER_RECEIPTS","Both owner-origin Farm and Haul reservation receipts are required.");

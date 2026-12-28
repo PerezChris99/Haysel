@@ -40,3 +40,10 @@ test("market rejects produce-cost overflow even when line-item inputs are intege
  const result=MarketOperations.confirmDeal(args,{requestId:"market-overflow"});
  assert.equal(result.code,"INVALID_PRICING");
 });
+
+test("market rejects prototype-sensitive idempotency request IDs",()=>{
+ resetStorage();
+ const result=MarketOperations.createRequest(requestArgs,{requestId:"constructor"});
+ assert.equal(result.code,"REQUEST_ID_REQUIRED");
+ assert.equal(MarketOperations.getState().version,0);
+});
