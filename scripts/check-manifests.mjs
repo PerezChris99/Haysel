@@ -69,6 +69,7 @@ for(const site of sites){
     check(networkToolRefs.includes("haysel_deal_matcher"),"market: buyer front-man must delegate to haysel_deal_matcher");
     check(Boolean(matcher&&Array.isArray(matcher.tools)&&matcher.tools.length===0),"market: haysel_deal_matcher must be a leaf specialist with no unapproved tools");
     check(typeof matcher?.instructions==="string"&&matcher.instructions.includes("Rank feasible pairs")&&matcher.instructions.includes("not a booking"),"market: deal matcher must perform grounded ranking without claiming a booking");
+    check(matcher?.instructions?.includes("emit CRUSE UI blocks")&&matcher.instructions.includes("Return plain analytical text only"),"market: deal matcher must not emit action proposals or CRUSE UI");
   }
   for(const actionName of names){
     check(actionSource.includes(`name:"${actionName}"`),`${site}: site-actions.js does not register ${actionName}`);

@@ -36,4 +36,6 @@ test("Market internal specialist has no write capabilities",async()=>{
  assert.deepEqual(matcher.tools,[]);
  assert.match(matcher.function.parameters.properties.request.description,/complete.*Farm lot and Haul quote facts/i);
  assert.doesNotMatch(matcher.instructions,/reserve_lot|reserve_truck|confirm_deal/);
+ assert.match(matcher.instructions,/emit CRUSE UI blocks, forms, action proposals or site-action references/);
+ assert.match(matcher.instructions,/Return plain analytical text only/);
 });
