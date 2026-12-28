@@ -74,3 +74,21 @@ test("farm accepts only generated REQ references, never buyer names or contact d
  const valid=await FarmOperations.reserveLot({lotId:lot.id,buyerRef:"REQ-SAFE-001",quantityTonnes:1,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne},{requestId:"farm-safe-reference",callerOrigin:MARKET});
  assert.equal(valid.ok,true);
 });
+
+test("farm rejects prototype-sensitive idempotency request IDs",async()=>{
+ resetStorage();
+ const lot=FarmOperations.listLots().lots[0];
+ const result=await FarmOperations.reserveLot({lotId:lot.id,buyerRef:"REQ-SAFE-001",quantityTonnes:1,expectedVersion:0,expectedPricePerTonne:lot.pricePerTonne},{requestId:"constructor",callerOrigin:MARKET});
+ assert.equal(result.code,"REQUEST_ID_REQUIRED");
+ assert.equal(FarmOperations.listLots().version,0);
+});
+
+test("farm bridge actions fail closed when caller origin is missing or denied",()=>{
+ const definitions=[];
+ registerFarmBridgeActions({register:definition=>definitions.push(definition)});
+ const list=definitions.find(definition=>definition.name==="list_lots");
+ const reserve=definitions.find(definition=>definition.name==="reserve_lot");
+ assert.equal(list.execute({}).code,"CALLER_NOT_ALLOWED");
+ assert.equal(reserve.execute({},{requestId:"farm-bridge-missing-origin"}).code,"CALLER_NOT_ALLOWED");
+ assert.equal(list.execute({},{callerOrigin:"https://evil.example"}).code,"CALLER_NOT_ALLOWED");
+});

@@ -6,9 +6,12 @@ const DEMO_TRUCKS=[
 ];
 const copy=value=>JSON.parse(JSON.stringify(value));
 const makeId=prefix=>`${prefix}-${globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
-function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.trucks)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version)&&parsed.idempotency)return parsed;}catch{}return{version:0,trucks:copy(DEMO_TRUCKS),receipts:[],idempotency:{}};}
+const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
+function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(parsed&&Array.isArray(parsed.trucks)&&Array.isArray(parsed.receipts)&&Number.isInteger(parsed.version)&&isRecord(parsed.idempotency))return parsed;}catch{}return{version:0,trucks:copy(DEMO_TRUCKS),receipts:[],idempotency:{}};}
 function saveStore(s){localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
-function validRequestId(id){return typeof id==="string"&&id.length>0&&id.length<=200;}
+const RESERVED_REQUEST_IDS=new Set(["__proto__","prototype","constructor"]);
+const validRequestId=id=>typeof id==="string"&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(id)&&!RESERVED_REQUEST_IDS.has(id);
+const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
 function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
 async function withLock(fn){
  const locks=globalThis.navigator?.locks;
@@ -26,7 +29,7 @@ export const HaulOperations={
   if(args.quantityTonnes<0.1||args.quantityTonnes>100||Math.abs(args.quantityTonnes*1000-Math.round(args.quantityTonnes*1000))>1e-7)return{ok:false,code:"INVALID_QUANTITY",reason:"The shipment quantity must be between 0.1 and 100 tonnes in increments of 0.001 tonne."};
   if(!/^REQ-[A-Za-z0-9-]{3,76}$/.test(args.buyerRef))return{ok:false,code:"INVALID_BUYER_REFERENCE",reason:"Use a generated REQ- reference with only ASCII letters, digits and hyphens. Do not send names or contact details."};
   return withLock(async()=>{
-   const s=readStore(),fingerprint=argsKey(args),previous=s.idempotency[requestId];
+   const s=readStore(),fingerprint=argsKey(args),previous=Object.hasOwn(s.idempotency,requestId)?s.idempotency[requestId]:undefined;
    if(previous){if(previous.fingerprint!==fingerprint)return{ok:false,code:"REQUEST_ID_REUSE_MISMATCH",reason:"This request ID was already used with different truck details."};return copy(previous.result);}
    if(args.expectedVersion!==s.version)return{ok:false,code:"STALE_FLEET",reason:"The fleet catalogue changed after it was read. Read the current quote before proposing another reservation.",version:s.version};
    const truck=s.trucks.find(t=>t.id===args.truckId);
@@ -43,8 +46,10 @@ export const HaulOperations={
  }
 };
 function registerActionDefinitions(actions,bridge){
- actions.register({name:"quote_truck",description:"Read available trucks for an exact origin, destination, requested capacity and latest delivery date. Returns trip prices, capacities, dates and fleet version. Call before discussing a quote and again before reservation. This is browser-local demonstration fleet data, not a live dispatch system.",effect:"read",...(bridge?{availability:"bridge",callerOrigins:MARKET_ORIGINS}:{}),inputSchema:{type:"object",additionalProperties:false,properties:{origin:{type:"string",maxLength:80},destination:{type:"string",maxLength:80},minCapacity:{type:"number",minimum:0,maximum:1000},availableBy:{type:"string",format:"date"}}},execute:args=>HaulOperations.quoteTruck(args)});
- actions.register({name:"reserve_truck",description:"Reserve a selected available truck for the exact requested shipment quantity after the visitor has reviewed and confirmed its ID, route, capacity and trip price. Read quote_truck in the same turn first and pass its latest version and quote. The owner-origin runtime shows its confirmation dialog. Returns a haul receipt with the exact load quantity. Unknown outcomes must not be retried automatically. This is browser-local demo state only.",effect:"irreversible",...(bridge?{availability:"bridge",callerOrigins:MARKET_ORIGINS}:{}),inputSchema:{type:"object",additionalProperties:false,required:["truckId","buyerRef","quantityTonnes","expectedVersion","expectedPricePerTrip"],properties:{truckId:{type:"string",minLength:1,maxLength:60},buyerRef:{type:"string",minLength:3,maxLength:80},quantityTonnes:{type:"number",minimum:0.1,maximum:100,description:"Tonnes in increments of 0.001."},expectedVersion:{type:"integer",minimum:0},expectedPricePerTrip:{type:"integer",minimum:1}}},execute:(args,context)=>HaulOperations.reserveTruck(args,context)});
+ const bridgeCallerAllowed=context=>typeof context?.callerOrigin==="string"&&MARKET_ORIGINS.includes(context.callerOrigin);
+ const deniedBridgeCaller=()=>({ok:false,code:"CALLER_NOT_ALLOWED",reason:"The bridge did not receive an approved caller origin. No action was performed."});
+ actions.register({name:"quote_truck",description:"Read available trucks for an exact origin, destination, requested capacity and latest delivery date. Returns trip prices, capacities, dates and fleet version. Call before discussing a quote and again before reservation. This is browser-local demonstration fleet data, not a live dispatch system.",effect:"read",...(bridge?{availability:"bridge",callerOrigins:MARKET_ORIGINS}:{}),inputSchema:{type:"object",additionalProperties:false,properties:{origin:{type:"string",maxLength:80},destination:{type:"string",maxLength:80},minCapacity:{type:"number",minimum:0,maximum:1000},availableBy:{type:"string",format:"date"}}},execute:(args,context)=>bridge&&!bridgeCallerAllowed(context)?deniedBridgeCaller():HaulOperations.quoteTruck(args)});
+ actions.register({name:"reserve_truck",description:"Reserve a selected available truck for the exact requested shipment quantity after the visitor has reviewed and confirmed its ID, route, capacity and trip price. Read quote_truck in the same turn first and pass its latest version and quote. The owner-origin runtime shows its confirmation dialog. Returns a haul receipt with the exact load quantity. Unknown outcomes must not be retried automatically. This is browser-local demo state only.",effect:"irreversible",...(bridge?{availability:"bridge",callerOrigins:MARKET_ORIGINS}:{}),inputSchema:{type:"object",additionalProperties:false,required:["truckId","buyerRef","quantityTonnes","expectedVersion","expectedPricePerTrip"],properties:{truckId:{type:"string",minLength:1,maxLength:60},buyerRef:{type:"string",minLength:3,maxLength:80},quantityTonnes:{type:"number",minimum:0.1,maximum:100,description:"Tonnes in increments of 0.001."},expectedVersion:{type:"integer",minimum:0},expectedPricePerTrip:{type:"integer",minimum:1}}},execute:(args,context)=>bridge&&!bridgeCallerAllowed(context)?deniedBridgeCaller():HaulOperations.reserveTruck(args,context)});
 }
 
 export function registerActions(actions){registerActionDefinitions(actions,false);}

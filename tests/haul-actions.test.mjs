@@ -71,3 +71,21 @@ test("haul accepts only generated REQ references, never buyer names or contact d
  const valid=await HaulOperations.reserveTruck({truckId:truck.id,buyerRef:"REQ-SAFE-001",quantityTonnes:1,expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip},{requestId:"haul-safe-reference",callerOrigin:MARKET});
  assert.equal(valid.ok,true);
 });
+
+test("haul rejects prototype-sensitive idempotency request IDs",async()=>{
+ resetStorage();
+ const truck=HaulOperations.quoteTruck().quotes[0];
+ const result=await HaulOperations.reserveTruck({truckId:truck.id,buyerRef:"REQ-SAFE-002",quantityTonnes:1,expectedVersion:0,expectedPricePerTrip:truck.pricePerTrip},{requestId:"constructor",callerOrigin:MARKET});
+ assert.equal(result.code,"REQUEST_ID_REQUIRED");
+ assert.equal(HaulOperations.quoteTruck().version,0);
+});
+
+test("haul bridge actions fail closed when caller origin is missing or denied",()=>{
+ const definitions=[];
+ registerHaulBridgeActions({register:definition=>definitions.push(definition)});
+ const quote=definitions.find(definition=>definition.name==="quote_truck");
+ const reserve=definitions.find(definition=>definition.name==="reserve_truck");
+ assert.equal(quote.execute({}).code,"CALLER_NOT_ALLOWED");
+ assert.equal(reserve.execute({},{requestId:"haul-bridge-missing-origin"}).code,"CALLER_NOT_ALLOWED");
+ assert.equal(quote.execute({},{callerOrigin:"https://evil.example"}).code,"CALLER_NOT_ALLOWED");
+});
