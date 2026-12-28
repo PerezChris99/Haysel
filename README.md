@@ -33,7 +33,7 @@ Each experience is a separate website and deployment. The public sites publish t
 1. **A buyer describes a request** in Market, including the crop, quantity, destination and delivery date.
 2. **Market discovers independent peers.** The browser loads the published Farm and Haul networks only after the visitor approves the requested peer contact.
 3. **Each provider returns its own facts.** Farm supplies crop-lot information; Haul supplies route, capacity and quote information.
-4. **Market compares the result.** The buyer can review the source details and the combined illustrative cost.
+4. **Market delegates candidate ranking internally.** The buyer coordinator passes the returned Farm and Haul facts to the read-only `haysel_deal_matcher` specialist, then verifies its candidates against the original peer results before presenting a complete illustrative cost.
 5. **Actions remain owner-controlled.** Any write is handled by the website that owns the capability, with its own confirmation boundary.
 
 The browser is the agent host. The caller's inference configuration remains in the caller's browser; it is not passed to peer sites. Haysel is a composition of independent websites, not a central marketplace database that claims ownership of every provider's information.
@@ -41,7 +41,8 @@ The browser is the agent host. The caller's inference configuration remains in t
 ## What makes the architecture different
 
 - **Portable publication:** each site publishes an `agent-manifest.json`, a resolved network JSON file, a `links.json` peer map and discovery metadata.
-- **Browser-side composition:** the pinned nsDeploy runtime executes the front agent and loads permitted peer networks in the visitor's browser.
+- **Two-agent Market network:** `haysel_buyer` coordinates the request and delegates read-only candidate ranking to `haysel_deal_matcher`; the specialist has no write capabilities.
+- **Browser-side composition:** the pinned nsDeploy runtime executes the front agent, its internal specialist and permitted peer networks in the visitor's browser.
 - **Explicit peer consent:** the visitor approves cross-origin discovery and contact.
 - **Provider ownership:** Farm and Haul publish their own facts and retain their own action handlers.
 - **Bounded writes:** request identifiers, schema checks, freshness/price validation and owner-origin confirmations protect demo actions.
@@ -93,13 +94,13 @@ Start with the [documentation index](docs/README.md) for the architecture, deplo
 
 ## Hosting and release status
 
-All three Cloudflare Pages production build checks passed for commit **`10222fd35c75f47a4ada476bf3689437c10729f0`** on 21 December 2026:
+The last production application-code release was `10222fd35c75f47a4ada476bf3689437c10729f0` on 21 December 2026. The current production `main` head is `c3be7a5`; PR #16 changed documentation only. The latest integrated development commit is `4e6f9bfa218c2d5bc321d547498bd6b022386df0` (28 December 2026), and all three Cloudflare Pages preview checks passed for that exact commit:
 
-| Site | Production URL | Latest recorded check |
+| Site | Production URL | Development preview check on 28 Dec |
 |---|---|---|
-| Market | [haysel.pages.dev](https://haysel.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Cloudflare-Passed-16866a?style=flat-square" /> |
-| Farm | [hayselfarm.pages.dev](https://hayselfarm.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Cloudflare-Passed-16866a?style=flat-square" /> |
-| Haul | [hayselhaul.pages.dev](https://hayselhaul.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Cloudflare-Passed-16866a?style=flat-square" /> |
+| Market | [haysel.pages.dev](https://haysel.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Preview-Passed-16866a?style=flat-square" /> |
+| Farm | [hayselfarm.pages.dev](https://hayselfarm.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Preview-Passed-16866a?style=flat-square" /> |
+| Haul | [hayselhaul.pages.dev](https://hayselhaul.pages.dev/) | <img alt="Passed" src="https://img.shields.io/badge/Preview-Passed-16866a?style=flat-square" /> |
 
 A successful Pages build verifies the configured build and publication pipeline. It does **not** establish an official Cognizant Stage 1 PASS or prove every live browser workflow, provider request and cross-origin write. Those evidence items are tracked separately in the [known limitations register](docs/engineering/known-limitations.md) and [conformance procedure](docs/operations/conformance.md).
 

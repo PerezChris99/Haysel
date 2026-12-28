@@ -10,7 +10,9 @@ Haysel is live as three independent, Git-connected Cloudflare Pages projects. Th
 | `hayselfarm` | Farm | [https://hayselfarm.pages.dev](https://hayselfarm.pages.dev/) | `sites/farm/dist` |
 | `hayselhaul` | Haul | [https://hayselhaul.pages.dev](https://hayselhaul.pages.dev/) | `sites/haul/dist` |
 
-**Latest recorded release:** `10222fd35c75f47a4ada476bf3689437c10729f0` (21 December 2026). All three production Cloudflare Pages checks passed for this commit. See [hosted build status](hosted-builds.md).
+**Last production application-code release:** `10222fd35c75f47a4ada476bf3689437c10729f0` (21 December 2026); all three production Cloudflare Pages checks passed for that commit. The current production `main` head is `c3be7a5`, a later documentation-only merge.
+
+**Latest development candidate:** `4e6f9bfa218c2d5bc321d547498bd6b022386df0` (28 December 2026); all three Cloudflare Pages preview checks passed. It adds the internal Market deal-matching agent and hardens Farm/Haul owner-origin bridge checks. Production was not changed. See [hosted build status](hosted-builds.md).
 
 ## Shared project settings
 

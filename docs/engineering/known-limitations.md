@@ -4,8 +4,10 @@ This page separates verified repository/deployment state from behavior that stil
 
 ## Current release evidence
 
-- **Production build/deploy:** all three Cloudflare Pages checks passed for commit `10222fd35c75f47a4ada476bf3689437c10729f0` on 21 December 2026.
-- **Source and build checks:** the configured hosted builds execute the manifest/site preflights, repository tests, relevant Vite build and output-integrity checks.
+- **Production application-code release:** all three Cloudflare Pages checks passed for commit `10222fd35c75f47a4ada476bf3689437c10729f0` on 21 December 2026. The current production `main` head is `c3be7a5`, a documentation-only merge after that application release.
+- **Development candidate:** all three Cloudflare Pages preview checks passed for commit `4e6f9bfa218c2d5bc321d547498bd6b022386df0` on 28 December 2026.
+- **Source and build checks:** each configured Cloudflare project build runs dependency installation/audit, manifest and site preflights, the complete Node test suite, its Vite build and output-integrity check.
+- **Market network composition:** source and tests confirm two internal agents, `haysel_buyer` and read-only `haysel_deal_matcher`; the front agent delegates to the specialist.
 - **Official Stage 1 result:** not recorded as PASS.
 - **Full live browser workflow:** not yet evidenced end to end.
 
@@ -27,6 +29,7 @@ This page separates verified repository/deployment state from behavior that stil
 | P-010 | Production hosting was not yet connected | Three Git-connected Cloudflare Pages projects are live; all three checks passed on the current recorded release. |
 | P-011–P-019 | Build, runtime, lockfile, fallback, concurrency, arithmetic, provider and conformance-script defects | Fixes were incorporated into the source and exercised by the configured hosted build pipeline where applicable. |
 | P-020–P-024 | Hash navigation timing, stale peer origins, conformance URL defaults, provider CSP and BYOK privacy disclosure | Fixes were merged in PR #15 and the three production Cloudflare checks passed for release `10222fd`. |
+| P-025 | Market two-agent composition | Added the read-only `haysel_deal_matcher` internal specialist, buyer delegation, source preflight assertions and network regression tests in PR #17. All three development preview builds passed for commit `4e6f9bf`. Live agent delegation still needs browser verification. |
 
 ## Important product boundary
 
