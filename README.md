@@ -97,7 +97,7 @@ Start with the [documentation index](docs/README.md) for the architecture, deplo
 
 The latest production application release is `ae296ec4c19f925de25ba03325d8910266fc446c` (28 December 2026). All three Cloudflare Pages production checks passed for that exact commit. It includes the two-agent Market network, owner-origin bridge and idempotency hardening, and per-agent CRUSE isolation for the read-only matcher.
 
-Release PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` passed all three Cloudflare Pages preview checks before promotion. It scopes CRUSE action context to `haysel_buyer` and explicitly tells the internal matcher to return analytical text only, with no CRUSE UI, form or action proposals. `main`, `perez` and `submission-readiness` were synchronized to the production release commit.
+Release PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` passed all three Cloudflare Pages preview checks before promotion. It scopes CRUSE action context to `haysel_buyer` and explicitly tells the internal matcher to return analytical text only, with no CRUSE UI, form or action proposals. The production application release is `ae296ec4c19f925de25ba03325d8910266fc446c`. The follow-on documentation merge put `main`, `perez` and `submission-readiness` at `e5b343baea7d66f029d071bbbaffc586e7c7bd44`; recheck branch heads for every later release.
 
 | Site | Production URL | Production check (28 Dec) |
 |---|---|---|
