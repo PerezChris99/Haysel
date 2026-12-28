@@ -27,7 +27,7 @@ The longer-term idea is reusable beyond Uganda: any region with independent prod
 - **Haysel Farm:** https://hayselfarm.pages.dev/
 - **Haysel Haul:** https://hayselhaul.pages.dev/
 
-All three production Cloudflare Pages checks passed for production commit `48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e` on 28 December 2026. All three Cloudflare Pages preview checks also passed for PR #20 candidate `c852aef85fe9e39523d72cefd0d3548ba88639dd`, which scopes CRUSE action context to the buyer front agent. Neither build result is a substitute for the official Stage 1 conformance result; the pinned checker and real-browser peer workflow still need to be run and evidenced before final submission.
+All three production Cloudflare Pages checks passed for application release `ae296ec4c19f925de25ba03325d8910266fc446c` on 28 December 2026. All three preview checks passed for release PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` before promotion. The release scopes CRUSE action context to the buyer front agent and instructs the internal matcher to return analytical text only. Build success is not a substitute for the official Stage 1 conformance result or real-browser peer verification.
 
 Source code and the reusable local agent-site preflight utility are available in the public [Haysel repository](https://github.com/PerezChris99/Haysel).
 

@@ -10,9 +10,9 @@ Haysel is live as three independent, Git-connected Cloudflare Pages projects. Th
 | `hayselfarm` | Farm | [https://hayselfarm.pages.dev](https://hayselfarm.pages.dev/) | `sites/farm/dist` |
 | `hayselhaul` | Haul | [https://hayselhaul.pages.dev](https://hayselhaul.pages.dev/) | `sites/haul/dist` |
 
-**Current production release:** `48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e` (28 December 2026); all three Cloudflare Pages production checks passed after PR #18 merged the two-agent Market network and action-bridge/idempotency hardening into `main`.
+**Current production application release:** `ae296ec4c19f925de25ba03325d8910266fc446c` (28 December 2026); all three Cloudflare Pages production checks passed. This release includes the two-agent Market network, owner-origin action hardening, idempotency checks and per-agent CRUSE isolation.
 
-**Latest development security candidate:** PR #20 head `c852aef85fe9e39523d72cefd0d3548ba88639dd` passed all three Cloudflare Pages preview checks. It removes network-wide Market CRUSE activation and scopes action-catalogue context to the buyer front agent. It was merged into `perez` as `16a07b51e99b756019349d5607694e3d75c4a27a`. See [hosted build status](hosted-builds.md).
+**Release candidate:** PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` passed all three Cloudflare Pages preview checks before promotion. It includes the explicit no-action-proposal rule and test/preflight coverage for the internal matcher. The branches `main`, `perez` and `submission-readiness` were synchronized to `ae296ec`. See [hosted build status](hosted-builds.md).
 
 ## Shared project settings
 

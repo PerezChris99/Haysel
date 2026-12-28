@@ -4,8 +4,8 @@ This page separates verified repository/deployment state from behavior that stil
 
 ## Current release evidence
 
-- **Production application-code release:** all three Cloudflare Pages checks passed for commit `48abfc00b75b0653e40b1b00fbc1d057ac0c2c7e` on 28 December 2026. This release merged the two-agent Market network and Farm/Haul bridge/idempotency hardening into `main`.
-- **Development security candidate:** all three Cloudflare Pages preview checks passed for PR #20 head `c852aef85fe9e39523d72cefd0d3548ba88639dd` on 28 December 2026.
+- **Production application release:** all three Cloudflare Pages checks passed for commit `ae296ec4c19f925de25ba03325d8910266fc446c` on 28 December 2026.
+- **Release candidate:** all three Cloudflare Pages preview checks passed for PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` on 28 December 2026. That candidate added explicit no-CRUSE-output instructions and corresponding preflight/test coverage for the internal matcher.
 - **Source and build checks:** each configured Cloudflare project build runs dependency installation/audit, manifest and site preflights, the complete Node test suite, its Vite build and output-integrity check.
 - **Market network composition:** source and tests confirm two internal agents, `haysel_buyer` and read-only `haysel_deal_matcher`; the front agent delegates to the specialist. The CRUSE catalogue context is now scoped to the buyer agent only.
 - **Official Stage 1 result:** not recorded as PASS.
@@ -30,7 +30,7 @@ This page separates verified repository/deployment state from behavior that stil
 | P-011–P-019 | Build, runtime, lockfile, fallback, concurrency, arithmetic, provider and conformance-script defects | Fixes were incorporated into the source and exercised by the configured hosted build pipeline where applicable. |
 | P-020–P-024 | Hash navigation timing, stale peer origins, conformance URL defaults, provider CSP and BYOK privacy disclosure | Fixes were merged in PR #15 and the three production Cloudflare checks passed for release `10222fd`. |
 | P-025 | Market two-agent composition | Added the read-only `haysel_deal_matcher` internal specialist, buyer delegation, source preflight assertions and network regression tests in PR #17. All three production checks passed after PR #18 merged the code into `main`. Live agent delegation still needs browser verification. |
-| P-026 | CRUSE least-privilege scope | Removed network-wide Market CRUSE activation and opted only `haysel_buyer` into the CRUSE context. PR #20 passed all three Cloudflare preview checks. Real-browser action proposal isolation still needs validation. |
+| P-026 | CRUSE least-privilege scope | Removed network-wide Market CRUSE activation and opted only `haysel_buyer` into the CRUSE context. The matcher has no CRUSE marker, no declared tools and an explicit no-action-proposal instruction. PR #21 passed all three preview checks and the change is in production release `ae296ec`. Real-browser action proposal isolation still needs validation. |
 
 ## Important product boundary
 
