@@ -6,7 +6,7 @@ This page separates verified repository/deployment state from behavior that stil
 
 - **Last known production application release:** all three Cloudflare Pages checks passed for commit `ae296ec4c19f925de25ba03325d8910266fc446c` on 28 December 2026.
 - **Last known release candidate:** all three Cloudflare Pages preview checks passed for PR #21 head `7423e8d2d8eb2a94d28ef3cfb9ba51730a0345b2` on 28 December 2026.
-- **Current audit candidate:** PR #25, commit `bb2e4609160c2c28caf5ea0811a45d3408350958`. All three Cloudflare Pages preview checks have failed with a generic message; the detailed build logs are available only in the authenticated Cloudflare dashboard. This candidate has not been merged or deployed.
+- **Current audit candidate:** PR #25, commit `16bb2071a1e81ce843164791fab70ac4983eb5c3`. All three Cloudflare Pages preview checks have failed with a generic message; the detailed build logs are available only in the authenticated Cloudflare dashboard. This candidate has not been merged or deployed.
 - **Focused tests:** five regression tests covering legal content and runtime teardown passed locally. The full repository test suite and Vite builds were not run locally.
 - **Official Stage 1 result:** not recorded as PASS.
 - **Full live browser workflow:** not yet evidenced end to end.

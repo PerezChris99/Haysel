@@ -6,7 +6,7 @@
 - Audited base: `main` at `e5b343baea7d66f029d071bbbaffc586e7c7bd44`
 - Audit scope: all three site manifests and network definitions; Market/Farm/Haul application entry points and principal page flows; peer clients; site-owned actions and bridge adapters; shared UI/runtime wrappers; pinned nsDeploy runtime lifecycle and action transport; package/workspace configuration; build, deployment, manifest and conformance scripts; unit tests; security headers; architecture, operations and known-limitations documentation.
 - Repository state at audit start: no open pull requests or issues. `main`, `perez` and `submission-readiness` were aligned at the audited base. Older `audit/*`, `docs/*` and `release/*` branches are historical snapshots.
-- Current candidate: PR #25, branch `perez`, head `bb2e4609160c2c28caf5ea0811a45d3408350958`.
+- Current candidate: PR #25, branch `perez`, head `16bb2071a1e81ce843164791fab70ac4983eb5c3`.
 - GitHub Actions: workflow files are absent after the account Actions quota was exhausted on 21 December 2026. Cloudflare Pages is the hosted build/publishing pipeline.
 
 ## Consolidated findings
@@ -24,7 +24,7 @@
 | AUD-009 | P1 product blocker | Durable commerce | Farm/Haul inventory, reservations, Market requests and receipts are browser-local sample state. There is no durable multi-user stock ledger or atomic transaction/reconciliation service across origins. | Implement provider-owned authoritative APIs/databases, durable idempotency, transactional concurrency, authentication/authorization, audit history and partial-failure reconciliation before real commerce. | Open — known product boundary, not a defect in the hackathon static demo. |
 | AUD-010 | P2 integrity boundary | Peer receipt provenance | Market validates peer receipt IDs by string pattern and records them as peer-reported; it does not cryptographically verify receipt contents/provenance. | Keep demo claims bounded. Production requires signed/opaque receipt verification against each provider's authoritative backend and server-side reconciliation. | Open — production requirement. |
 | AUD-011 | P2 quality evidence | Accessibility, responsive behavior and browser compatibility | Responsive CSS, reduced-motion and visible focus styles exist, but there are no recorded manual keyboard/screen-reader, mobile browser, Lighthouse or cross-browser results. | Test all three sites at mobile/desktop breakpoints, keyboard-only and screen-reader flows, and current Chrome/Firefox/Safari. | Open — browser evidence not available. |
-| AUD-012 | P1 release gate | Cloudflare preview pipeline | All three Cloudflare Pages checks failed on candidate `bb2e460`. GitHub receives only a generic “Build failed” summary; detailed build logs are behind the authenticated Cloudflare dashboard and were not accessible from this execution environment. | Inspect the three project build logs linked below, fix the actual failing command, then rerun all projects on one exact candidate SHA. Do not merge before all three pass. | Open — root cause not yet proven; do not infer a code cause from the generic status. |
+| AUD-012 | P1 release gate | Cloudflare preview pipeline | All three Cloudflare Pages checks failed on candidate `16bb207`. GitHub receives only a generic “Build failed” summary; detailed build logs are behind the authenticated Cloudflare dashboard and were not accessible from this execution environment. | Inspect the three project build logs linked below, fix the actual failing command, then rerun all projects on one exact candidate SHA. Do not merge before all three pass. | Open — root cause not yet proven; do not infer a code cause from the generic status. |
 
 ## Controls confirmed in source
 
@@ -40,9 +40,9 @@
 
 These logs are the only place the detailed build failure is currently exposed:
 
-- [Market build log](https://dash.cloudflare.com/?to=/6d2a971d375403a587d778e167239c36/pages/view/haysel/823180b5-8772-4c22-8f1b-6bc8c90b35de)
-- [Farm build log](https://dash.cloudflare.com/?to=/6d2a971d375403a587d778e167239c36/pages/view/hayselfarm/9289c1d7-1e3a-4575-bc99-eb7626db9011)
-- [Haul build log](https://dash.cloudflare.com/?to=/6d2a971d375403a587d778e167239c36/pages/view/hayselhaul/4886f778-c3b4-458e-9e36-8d5ad5c888e0)
+- [Market build log](https://dash.cloudflare.com/?to=/6d2a971d375403a587d778e167239c36/pages/view/haysel/f4731c1a-26c1-40c4-b7cb-f6671dc89b36)
+- [Farm build log](https://dash.cloudflare.com/?to=/6d2a971d375403a587d778e167239c36/pages/view/hayselfarm/bdc7ba46-6b4c-4574-8087-1ccffe958582)
+- [Haul build log](https://dash.cloudflare.com/?to=/6d2a971d375403a587d778e167239c36/pages/view/hayselhaul/681aab2a-fadc-4202-8d3c-eec1a5e1fbec)
 
 ## Execution order
 
