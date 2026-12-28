@@ -11,7 +11,6 @@ function readStore(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KE
 function saveStore(s){localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
 const RESERVED_REQUEST_IDS=new Set(["__proto__","prototype","constructor"]);
 const validRequestId=id=>typeof id==="string"&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(id)&&!RESERVED_REQUEST_IDS.has(id);
-const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
 function argsKey(args){return JSON.stringify(Object.fromEntries(Object.keys(args).sort().map(k=>[k,args[k]])));}
 async function withLock(fn){
  const locks=globalThis.navigator?.locks;
